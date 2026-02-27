@@ -1,26 +1,74 @@
 @import "tailwindcss";
 
+/* Wharfside Watersports Brand Colors */
 :root {
   --background: #ffffff;
-  --foreground: #171717;
+  --foreground: #051c2c;
+  --navy: #051c2c;
+  --ocean-blue: #003057;
+  --gold: #f3d54e;
+  --light-gray: #e8e8e8;
+  --teal: #006980;
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
+  --font-sans: Helvetica, Arial, sans-serif;
+  --font-mono: Courier, monospace;
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+  /* Wharfside brand colors for Tailwind */
+  --color-navy: #051c2c;
+  --color-ocean: #003057;
+  --color-gold: #f3d54e;
+  --color-teal: #006980;
 }
 
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: Helvetica, Arial, sans-serif;
+}
+
+/* Fix dropdown and select styling - ensure dark, readable text */
+select,
+input[type="text"],
+input[type="email"],
+input[type="tel"],
+input[type="number"],
+input[type="password"],
+input[type="date"],
+textarea {
+  color: #051c2c !important;
+  background-color: white;
+  font-weight: 400;
+}
+
+select option {
+  color: #051c2c;
+  background-color: white;
+}
+
+/* Ensure placeholder text is visible but lighter */
+::placeholder {
+  color: #6b7280;
+  opacity: 1;
+}
+
+/* Fix any autocomplete styling */
+input:-webkit-autofill,
+input:-webkit-autofill:hover,
+input:-webkit-autofill:focus,
+select:-webkit-autofill,
+select:-webkit-autofill:hover,
+select:-webkit-autofill:focus {
+  -webkit-text-fill-color: #051c2c;
+  -webkit-box-shadow: 0 0 0px 1000px white inset;
+}
+
+/* Signature canvas styling */
+.signature-canvas {
+  cursor: crosshair;
+  background: white;
+  touch-action: none;
 }

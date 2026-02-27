@@ -11,6 +11,7 @@ export default function BoatTypesPage() {
   const [editingBoat, setEditingBoat] = useState<BoatType | null>(null);
   const [formData, setFormData] = useState({
     name: '',
+    capacity: 3,
     waiver_template: '',
     active: true,
   });
@@ -63,6 +64,7 @@ export default function BoatTypesPage() {
     setEditingBoat(boat);
     setFormData({
       name: boat.name,
+      capacity: boat.capacity,
       waiver_template: boat.waiver_template,
       active: boat.active,
     });
@@ -72,6 +74,7 @@ export default function BoatTypesPage() {
   const resetForm = () => {
     setFormData({
       name: '',
+      capacity: 3,
       waiver_template: '',
       active: true,
     });
@@ -117,6 +120,25 @@ export default function BoatTypesPage() {
                   className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
                   placeholder="e.g., Dinghy, 22 Foot Zodiac"
                 />
+              </div>
+
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-2">
+                  Capacity (Max Guests 18+) *
+                </label>
+                <input
+                  type="number"
+                  min="1"
+                  max="12"
+                  value={formData.capacity}
+                  onChange={(e) => setFormData({ ...formData, capacity: parseInt(e.target.value) })}
+                  required
+                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                  placeholder="e.g., 3"
+                />
+                <p className="mt-1 text-sm text-gray-500">
+                  Maximum number of guests 18 years and older who can rent this boat
+                </p>
               </div>
 
               <div>
@@ -191,7 +213,7 @@ export default function BoatTypesPage() {
                       </span>
                     </div>
                     <p className="text-sm text-gray-500">
-                      Created: {new Date(boat.created_at).toLocaleDateString()}
+                      Capacity: {boat.capacity} guests (18+) • Created: {new Date(boat.created_at).toLocaleDateString()}
                     </p>
                   </div>
                   <button

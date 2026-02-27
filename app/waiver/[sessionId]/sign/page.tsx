@@ -151,6 +151,7 @@ export default function SignPage() {
               <strong>By signing below, I acknowledge that:</strong>
             </p>
             <ul className="list-disc list-inside mt-2 text-gray-700 space-y-1">
+              <li>I am 18 years of age or older</li>
               <li>I have read and understood the waiver above</li>
               <li>I have completed the required safety training</li>
               <li>I agree to operate the vessel safely and responsibly</li>

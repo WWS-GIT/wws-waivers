@@ -3,6 +3,7 @@
 export interface BoatType {
   id: number;
   name: string;
+  capacity: number;
   waiver_template: string;
   active: boolean;
   created_at: Date;
@@ -155,6 +156,7 @@ export interface QuestionFormData {
 
 export interface BoatTypeFormData {
   name: string;
+  capacity: number;
   waiver_template: string;
   active: boolean;
 }
