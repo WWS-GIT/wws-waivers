@@ -1,0 +1,167 @@
+// Type definitions for Wharfside Watersports Waiver System
+
+export interface BoatType {
+  id: number;
+  name: string;
+  waiver_template: string;
+  active: boolean;
+  created_at: Date;
+}
+
+export interface Question {
+  id: number;
+  question_text: string;
+  option_a: string;
+  option_b: string;
+  option_c: string;
+  option_d: string;
+  correct_answer: 'A' | 'B' | 'C' | 'D';
+  active: boolean;
+  created_at: Date;
+}
+
+export type SessionStatus = 'started' | 'video_complete' | 'quiz_passed' | 'waivers_complete';
+
+export interface WaiverSession {
+  id: string; // UUID
+  boat_type_id: number;
+  captain_first_name: string;
+  captain_last_name: string;
+  guest_count: number;
+  video_completed: boolean;
+  video_completed_at?: Date;
+  quiz_score?: number;
+  quiz_attempts: number;
+  quiz_passed: boolean;
+  quiz_completed_at?: Date;
+  status: SessionStatus;
+  created_at: Date;
+  expires_at?: Date;
+  advance_token?: string;
+}
+
+export interface WaiverSignature {
+  id: number;
+  session_id: string;
+  guest_number: number;
+  full_name: string;
+  signature_data: string;
+  signed_at: Date;
+  ip_address?: string;
+}
+
+export interface Config {
+  key: string;
+  value: string;
+  description?: string;
+  updated_at: Date;
+}
+
+// API Request/Response Types
+
+export interface CreateSessionRequest {
+  captain_first_name: string;
+  captain_last_name: string;
+  guest_count: number;
+  boat_type_id: number;
+  advance_token?: string;
+}
+
+export interface CreateSessionResponse {
+  session_id: string;
+  status: SessionStatus;
+}
+
+export interface QuizQuestion {
+  id: number;
+  question_text: string;
+  options: {
+    A: string;
+    B: string;
+    C: string;
+    D: string;
+  };
+}
+
+export interface QuizSubmission {
+  session_id: string;
+  answers: Record<number, 'A' | 'B' | 'C' | 'D'>; // question_id -> answer
+}
+
+export interface QuizResult {
+  score: number;
+  passed: boolean;
+  correct_answers: number;
+  total_questions: number;
+  can_retry: boolean;
+}
+
+export interface SignatureSubmission {
+  session_id: string;
+  guest_number: number;
+  full_name: string;
+  signature_data: string;
+}
+
+export interface SendAdvanceLinkRequest {
+  captain_first_name: string;
+  captain_last_name: string;
+  guest_count: number;
+  boat_type_id: number;
+  email?: string;
+  phone?: string;
+}
+
+export interface WaiverSearchParams {
+  start_date?: string;
+  end_date?: string;
+  captain_name?: string;
+  boat_type_id?: number;
+  page?: number;
+  limit?: number;
+}
+
+export interface WaiverSearchResult {
+  sessions: WaiverSessionWithDetails[];
+  total: number;
+  page: number;
+  limit: number;
+  total_pages: number;
+}
+
+export interface WaiverSessionWithDetails extends WaiverSession {
+  boat_type_name: string;
+  signatures_count: number;
+}
+
+// Admin Types
+
+export interface AdminStats {
+  today_count: number;
+  week_count: number;
+  month_count: number;
+  total_count: number;
+}
+
+export interface QuestionFormData {
+  question_text: string;
+  option_a: string;
+  option_b: string;
+  option_c: string;
+  option_d: string;
+  correct_answer: 'A' | 'B' | 'C' | 'D';
+  active: boolean;
+}
+
+export interface BoatTypeFormData {
+  name: string;
+  waiver_template: string;
+  active: boolean;
+}
+
+export interface ConfigUpdate {
+  youtube_video_url?: string;
+  passing_score?: string;
+  questions_per_quiz?: string;
+  admin_password?: string;
+}

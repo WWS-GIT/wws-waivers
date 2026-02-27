@@ -1,0 +1,354 @@
+import { sql } from '@vercel/postgres';
+import type {
+  BoatType,
+  Question,
+  WaiverSession,
+  WaiverSignature,
+  Config,
+  WaiverSessionWithDetails,
+  QuizQuestion
+} from '@/types';
+
+// Database query functions
+
+// Boat Types
+export async function getBoatTypes(activeOnly = true) {
+  const query = activeOnly
+    ? sql`SELECT * FROM boat_types WHERE active = true ORDER BY name`
+    : sql`SELECT * FROM boat_types ORDER BY name`;
+
+  const { rows } = await query;
+  return rows as BoatType[];
+}
+
+export async function getBoatTypeById(id: number) {
+  const { rows } = await sql`SELECT * FROM boat_types WHERE id = ${id}`;
+  return rows[0] as BoatType | undefined;
+}
+
+export async function createBoatType(name: string, waiverTemplate: string) {
+  const { rows } = await sql`
+    INSERT INTO boat_types (name, waiver_template)
+    VALUES (${name}, ${waiverTemplate})
+    RETURNING *
+  `;
+  return rows[0] as BoatType;
+}
+
+export async function updateBoatType(id: number, name: string, waiverTemplate: string, active: boolean) {
+  const { rows } = await sql`
+    UPDATE boat_types
+    SET name = ${name}, waiver_template = ${waiverTemplate}, active = ${active}
+    WHERE id = ${id}
+    RETURNING *
+  `;
+  return rows[0] as BoatType | undefined;
+}
+
+// Questions
+export async function getQuestions(activeOnly = true) {
+  const query = activeOnly
+    ? sql`SELECT * FROM questions WHERE active = true ORDER BY id`
+    : sql`SELECT * FROM questions ORDER BY id`;
+
+  const { rows } = await query;
+  return rows as Question[];
+}
+
+export async function getRandomQuestions(count: number) {
+  const { rows } = await sql`
+    SELECT * FROM questions
+    WHERE active = true
+    ORDER BY RANDOM()
+    LIMIT ${count}
+  `;
+  return rows as Question[];
+}
+
+export async function getQuestionById(id: number) {
+  const { rows } = await sql`SELECT * FROM questions WHERE id = ${id}`;
+  return rows[0] as Question | undefined;
+}
+
+export async function createQuestion(
+  questionText: string,
+  optionA: string,
+  optionB: string,
+  optionC: string,
+  optionD: string,
+  correctAnswer: 'A' | 'B' | 'C' | 'D'
+) {
+  const { rows } = await sql`
+    INSERT INTO questions (question_text, option_a, option_b, option_c, option_d, correct_answer)
+    VALUES (${questionText}, ${optionA}, ${optionB}, ${optionC}, ${optionD}, ${correctAnswer})
+    RETURNING *
+  `;
+  return rows[0] as Question;
+}
+
+export async function updateQuestion(
+  id: number,
+  questionText: string,
+  optionA: string,
+  optionB: string,
+  optionC: string,
+  optionD: string,
+  correctAnswer: 'A' | 'B' | 'C' | 'D',
+  active: boolean
+) {
+  const { rows } = await sql`
+    UPDATE questions
+    SET question_text = ${questionText},
+        option_a = ${optionA},
+        option_b = ${optionB},
+        option_c = ${optionC},
+        option_d = ${optionD},
+        correct_answer = ${correctAnswer},
+        active = ${active}
+    WHERE id = ${id}
+    RETURNING *
+  `;
+  return rows[0] as Question | undefined;
+}
+
+export async function deleteQuestion(id: number) {
+  await sql`UPDATE questions SET active = false WHERE id = ${id}`;
+}
+
+// Waiver Sessions
+export async function createSession(
+  captainFirstName: string,
+  captainLastName: string,
+  guestCount: number,
+  boatTypeId: number,
+  advanceToken?: string
+) {
+  const expiresAt = advanceToken ? new Date(Date.now() + 72 * 60 * 60 * 1000).toISOString() : null; // 72 hours
+
+  const { rows } = await sql`
+    INSERT INTO waiver_sessions (
+      captain_first_name,
+      captain_last_name,
+      guest_count,
+      boat_type_id,
+      advance_token,
+      expires_at
+    )
+    VALUES (${captainFirstName}, ${captainLastName}, ${guestCount}, ${boatTypeId}, ${advanceToken || null}, ${expiresAt})
+    RETURNING *
+  `;
+  return rows[0] as WaiverSession;
+}
+
+export async function getSessionById(id: string) {
+  const { rows } = await sql`SELECT * FROM waiver_sessions WHERE id = ${id}`;
+  return rows[0] as WaiverSession | undefined;
+}
+
+export async function getSessionByToken(token: string) {
+  const { rows } = await sql`
+    SELECT * FROM waiver_sessions
+    WHERE advance_token = ${token}
+    AND (expires_at IS NULL OR expires_at > NOW())
+  `;
+  return rows[0] as WaiverSession | undefined;
+}
+
+export async function updateSessionVideoComplete(id: string) {
+  const { rows } = await sql`
+    UPDATE waiver_sessions
+    SET video_completed = true,
+        video_completed_at = NOW(),
+        status = 'video_complete'
+    WHERE id = ${id}
+    RETURNING *
+  `;
+  return rows[0] as WaiverSession | undefined;
+}
+
+export async function updateSessionQuizResult(id: string, score: number, passed: boolean) {
+  const newStatus = passed ? 'quiz_passed' : 'video_complete';
+
+  const { rows } = await sql`
+    UPDATE waiver_sessions
+    SET quiz_score = ${score},
+        quiz_attempts = quiz_attempts + 1,
+        quiz_passed = ${passed},
+        quiz_completed_at = CASE WHEN ${passed} THEN NOW() ELSE quiz_completed_at END,
+        status = ${newStatus}
+    WHERE id = ${id}
+    RETURNING *
+  `;
+  return rows[0] as WaiverSession | undefined;
+}
+
+export async function updateSessionComplete(id: string) {
+  const { rows } = await sql`
+    UPDATE waiver_sessions
+    SET status = 'waivers_complete'
+    WHERE id = ${id}
+    RETURNING *
+  `;
+  return rows[0] as WaiverSession | undefined;
+}
+
+// Waiver Signatures
+export async function createSignature(
+  sessionId: string,
+  guestNumber: number,
+  fullName: string,
+  signatureData: string,
+  ipAddress?: string
+) {
+  const { rows } = await sql`
+    INSERT INTO waiver_signatures (session_id, guest_number, full_name, signature_data, ip_address)
+    VALUES (${sessionId}, ${guestNumber}, ${fullName}, ${signatureData}, ${ipAddress || null})
+    RETURNING *
+  `;
+  return rows[0] as WaiverSignature;
+}
+
+export async function getSignaturesBySessionId(sessionId: string) {
+  const { rows } = await sql`
+    SELECT * FROM waiver_signatures
+    WHERE session_id = ${sessionId}
+    ORDER BY guest_number
+  `;
+  return rows as WaiverSignature[];
+}
+
+export async function getSignatureCount(sessionId: string) {
+  const { rows } = await sql`
+    SELECT COUNT(*) as count
+    FROM waiver_signatures
+    WHERE session_id = ${sessionId}
+  `;
+  return parseInt(rows[0].count);
+}
+
+// Config
+export async function getConfig(key: string) {
+  const { rows } = await sql`SELECT * FROM config WHERE key = ${key}`;
+  return rows[0] as Config | undefined;
+}
+
+export async function getAllConfig() {
+  const { rows } = await sql`SELECT * FROM config ORDER BY key`;
+  return rows as Config[];
+}
+
+export async function updateConfig(key: string, value: string) {
+  const { rows } = await sql`
+    UPDATE config
+    SET value = ${value}, updated_at = NOW()
+    WHERE key = ${key}
+    RETURNING *
+  `;
+  return rows[0] as Config | undefined;
+}
+
+// Admin queries
+export async function searchWaivers(
+  startDate?: string,
+  endDate?: string,
+  captainName?: string,
+  boatTypeId?: number,
+  limit = 20,
+  offset = 0
+) {
+  let query = `
+    SELECT
+      ws.*,
+      bt.name as boat_type_name,
+      COUNT(wsi.id) as signatures_count
+    FROM waiver_sessions ws
+    LEFT JOIN boat_types bt ON ws.boat_type_id = bt.id
+    LEFT JOIN waiver_signatures wsi ON ws.id = wsi.session_id
+    WHERE 1=1
+  `;
+
+  const params: any[] = [];
+  let paramIndex = 1;
+
+  if (startDate) {
+    query += ` AND ws.created_at >= $${paramIndex}`;
+    params.push(startDate);
+    paramIndex++;
+  }
+
+  if (endDate) {
+    query += ` AND ws.created_at <= $${paramIndex}`;
+    params.push(endDate);
+    paramIndex++;
+  }
+
+  if (captainName) {
+    query += ` AND (ws.captain_first_name ILIKE $${paramIndex} OR ws.captain_last_name ILIKE $${paramIndex})`;
+    params.push(`%${captainName}%`);
+    paramIndex++;
+  }
+
+  if (boatTypeId) {
+    query += ` AND ws.boat_type_id = $${paramIndex}`;
+    params.push(boatTypeId);
+    paramIndex++;
+  }
+
+  query += `
+    GROUP BY ws.id, bt.name
+    ORDER BY ws.created_at DESC
+    LIMIT $${paramIndex} OFFSET $${paramIndex + 1}
+  `;
+  params.push(limit, offset);
+
+  const { rows } = await sql.query(query, params);
+  return rows as WaiverSessionWithDetails[];
+}
+
+export async function getWaiverStats() {
+  const { rows: todayRows } = await sql`
+    SELECT COUNT(*) as count
+    FROM waiver_sessions
+    WHERE created_at >= CURRENT_DATE
+  `;
+
+  const { rows: weekRows } = await sql`
+    SELECT COUNT(*) as count
+    FROM waiver_sessions
+    WHERE created_at >= CURRENT_DATE - INTERVAL '7 days'
+  `;
+
+  const { rows: monthRows } = await sql`
+    SELECT COUNT(*) as count
+    FROM waiver_sessions
+    WHERE created_at >= CURRENT_DATE - INTERVAL '30 days'
+  `;
+
+  const { rows: totalRows } = await sql`
+    SELECT COUNT(*) as count
+    FROM waiver_sessions
+  `;
+
+  return {
+    today_count: parseInt(todayRows[0].count),
+    week_count: parseInt(weekRows[0].count),
+    month_count: parseInt(monthRows[0].count),
+    total_count: parseInt(totalRows[0].count),
+  };
+}
+
+export async function getRecentWaivers(limit = 20) {
+  const { rows } = await sql`
+    SELECT
+      ws.*,
+      bt.name as boat_type_name,
+      COUNT(wsi.id) as signatures_count
+    FROM waiver_sessions ws
+    LEFT JOIN boat_types bt ON ws.boat_type_id = bt.id
+    LEFT JOIN waiver_signatures wsi ON ws.id = wsi.session_id
+    GROUP BY ws.id, bt.name
+    ORDER BY ws.created_at DESC
+    LIMIT ${limit}
+  `;
+  return rows as WaiverSessionWithDetails[];
+}
