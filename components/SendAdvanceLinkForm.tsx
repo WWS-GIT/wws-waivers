@@ -65,18 +65,30 @@ export default function SendAdvanceLinkForm() {
     }
   };
 
+  const isFormValid = !sending && (formData.email || formData.phone);
+
   return (
-    <div className="bg-white rounded-lg shadow p-6">
-      <h3 className="text-lg font-bold text-gray-800 mb-4">
+    <div className="bg-white p-6" style={{
+      border: '2px solid #e8e8e8',
+      borderRadius: '0'
+    }}>
+      <h3 className="mb-4 uppercase" style={{
+        fontSize: '18px',
+        fontWeight: 700,
+        color: '#051c2c',
+        letterSpacing: '0.5px'
+      }}>
         Send Advance Waiver Link
       </h3>
 
       {message && (
-        <div className={`mb-4 p-3 rounded ${
-          message.includes('success')
-            ? 'bg-green-50 text-green-800 border border-green-200'
-            : 'bg-red-50 text-red-800 border border-red-200'
-        }`}>
+        <div className="mb-4 p-3" style={{
+          backgroundColor: message.includes('success') ? '#fff' : '#fff',
+          border: message.includes('success') ? '2px solid #f3d54e' : '2px solid #dc2626',
+          borderRadius: '0',
+          color: message.includes('success') ? '#051c2c' : '#dc2626',
+          fontSize: '13px'
+        }}>
           {message}
         </div>
       )}
@@ -84,7 +96,12 @@ export default function SendAdvanceLinkForm() {
       <form onSubmit={handleSubmit} className="space-y-4">
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">
+            <label className="block mb-2 uppercase" style={{
+              fontSize: '12px',
+              fontWeight: 700,
+              color: '#051c2c',
+              letterSpacing: '0.5px'
+            }}>
               First Name *
             </label>
             <input
@@ -92,12 +109,23 @@ export default function SendAdvanceLinkForm() {
               value={formData.captain_first_name}
               onChange={(e) => setFormData({ ...formData, captain_first_name: e.target.value })}
               required
-              className="w-full px-3 py-2 border border-gray-300 rounded focus:ring-2 focus:ring-blue-500"
+              className="w-full px-3 py-2 border transition-colors"
+              style={{
+                borderColor: '#e8e8e8',
+                borderRadius: '0',
+                borderWidth: '2px',
+                fontSize: '13px'
+              }}
             />
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">
+            <label className="block mb-2 uppercase" style={{
+              fontSize: '12px',
+              fontWeight: 700,
+              color: '#051c2c',
+              letterSpacing: '0.5px'
+            }}>
               Last Name *
             </label>
             <input
@@ -105,21 +133,38 @@ export default function SendAdvanceLinkForm() {
               value={formData.captain_last_name}
               onChange={(e) => setFormData({ ...formData, captain_last_name: e.target.value })}
               required
-              className="w-full px-3 py-2 border border-gray-300 rounded focus:ring-2 focus:ring-blue-500"
+              className="w-full px-3 py-2 border transition-colors"
+              style={{
+                borderColor: '#e8e8e8',
+                borderRadius: '0',
+                borderWidth: '2px',
+                fontSize: '13px'
+              }}
             />
           </div>
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">
+            <label className="block mb-2 uppercase" style={{
+              fontSize: '12px',
+              fontWeight: 700,
+              color: '#051c2c',
+              letterSpacing: '0.5px'
+            }}>
               Boat Type *
             </label>
             <select
               value={formData.boat_type_id}
               onChange={(e) => setFormData({ ...formData, boat_type_id: e.target.value })}
               required
-              className="w-full px-3 py-2 border border-gray-300 rounded focus:ring-2 focus:ring-blue-500"
+              className="w-full px-3 py-2 border transition-colors"
+              style={{
+                borderColor: '#e8e8e8',
+                borderRadius: '0',
+                borderWidth: '2px',
+                fontSize: '13px'
+              }}
             >
               <option value="">Select boat type</option>
               {boatTypes.map((boat) => (
@@ -131,14 +176,25 @@ export default function SendAdvanceLinkForm() {
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">
+            <label className="block mb-2 uppercase" style={{
+              fontSize: '12px',
+              fontWeight: 700,
+              color: '#051c2c',
+              letterSpacing: '0.5px'
+            }}>
               Number of Guests *
             </label>
             <select
               value={formData.guest_count}
               onChange={(e) => setFormData({ ...formData, guest_count: e.target.value })}
               required
-              className="w-full px-3 py-2 border border-gray-300 rounded focus:ring-2 focus:ring-blue-500"
+              className="w-full px-3 py-2 border transition-colors"
+              style={{
+                borderColor: '#e8e8e8',
+                borderRadius: '0',
+                borderWidth: '2px',
+                fontSize: '13px'
+              }}
             >
               {Array.from({ length: 12 }, (_, i) => i + 1).map((num) => (
                 <option key={num} value={num}>
@@ -151,40 +207,89 @@ export default function SendAdvanceLinkForm() {
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">
+            <label className="block mb-2 uppercase" style={{
+              fontSize: '12px',
+              fontWeight: 700,
+              color: '#051c2c',
+              letterSpacing: '0.5px'
+            }}>
               Email Address
             </label>
             <input
               type="email"
               value={formData.email}
               onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-              className="w-full px-3 py-2 border border-gray-300 rounded focus:ring-2 focus:ring-blue-500"
+              className="w-full px-3 py-2 border transition-colors"
+              style={{
+                borderColor: '#e8e8e8',
+                borderRadius: '0',
+                borderWidth: '2px',
+                fontSize: '13px'
+              }}
               placeholder="email@example.com"
             />
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">
+            <label className="block mb-2 uppercase" style={{
+              fontSize: '12px',
+              fontWeight: 700,
+              color: '#051c2c',
+              letterSpacing: '0.5px'
+            }}>
               Phone Number
             </label>
             <input
               type="tel"
               value={formData.phone}
               onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
-              className="w-full px-3 py-2 border border-gray-300 rounded focus:ring-2 focus:ring-blue-500"
+              className="w-full px-3 py-2 border transition-colors"
+              style={{
+                borderColor: '#e8e8e8',
+                borderRadius: '0',
+                borderWidth: '2px',
+                fontSize: '13px'
+              }}
               placeholder="+1234567890"
             />
           </div>
         </div>
 
-        <p className="text-sm text-gray-600">
+        <p style={{
+          fontSize: '12px',
+          color: '#141414',
+          fontStyle: 'italic'
+        }}>
           * At least one contact method (email or phone) is required
         </p>
 
         <button
           type="submit"
-          disabled={sending || (!formData.email && !formData.phone)}
-          className="w-full px-6 py-2 bg-blue-600 hover:bg-blue-700 disabled:bg-gray-400 text-white font-medium rounded-lg"
+          disabled={!isFormValid}
+          className="w-full font-bold uppercase transition-all duration-200"
+          style={{
+            backgroundColor: isFormValid ? '#051c2c' : '#9ca3af',
+            color: '#ffffff',
+            border: isFormValid ? '2px solid #051c2c' : '2px solid #9ca3af',
+            borderRadius: '0',
+            padding: '12px 24px',
+            fontSize: '14px',
+            fontWeight: 700,
+            letterSpacing: '0.5px',
+            cursor: isFormValid ? 'pointer' : 'not-allowed'
+          }}
+          onMouseEnter={(e) => {
+            if (isFormValid) {
+              e.currentTarget.style.backgroundColor = '#f3d54e';
+              e.currentTarget.style.borderColor = '#f3d54e';
+            }
+          }}
+          onMouseLeave={(e) => {
+            if (isFormValid) {
+              e.currentTarget.style.backgroundColor = '#051c2c';
+              e.currentTarget.style.borderColor = '#051c2c';
+            }
+          }}
         >
           {sending ? 'Sending...' : 'Send Link'}
         </button>

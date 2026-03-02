@@ -41,44 +41,100 @@ export default function AdminDashboard() {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-gray-100">
+      <div className="min-h-screen" style={{ backgroundColor: '#fcf8f5' }}>
         <AdminNav />
         <div className="flex items-center justify-center h-96">
-          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600"></div>
+          <div className="animate-spin rounded-full h-12 w-12" style={{
+            border: '3px solid #e8e8e8',
+            borderTopColor: '#051c2c'
+          }}></div>
         </div>
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen bg-gray-100">
+    <div className="min-h-screen" style={{ backgroundColor: '#fcf8f5' }}>
       <AdminNav />
 
       <div className="max-w-7xl mx-auto px-4 py-8">
         {/* Header */}
         <div className="mb-8">
-          <h1 className="text-3xl font-bold text-gray-800">Dashboard</h1>
-          <p className="text-gray-600 mt-2">Overview of waiver activity</p>
+          <h1 className="font-bold uppercase" style={{
+            fontSize: '36px',
+            color: '#051c2c',
+            fontWeight: 700,
+            letterSpacing: '1px'
+          }}>Dashboard</h1>
+          <p style={{
+            color: '#141414',
+            fontSize: '15px',
+            marginTop: '10px'
+          }}>Overview of waiver activity</p>
         </div>
 
         {/* Stats Grid */}
         {stats && (
           <div className="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
-            <div className="bg-white rounded-lg shadow p-6">
-              <h3 className="text-sm font-medium text-gray-600 mb-2">Today</h3>
-              <p className="text-3xl font-bold text-blue-600">{stats.today_count}</p>
+            <div className="bg-white p-6" style={{
+              border: '3px solid #051c2c',
+              borderRadius: '0'
+            }}>
+              <h3 className="mb-2 uppercase" style={{
+                fontSize: '12px',
+                fontWeight: 700,
+                color: '#051c2c',
+                letterSpacing: '0.5px'
+              }}>Today</h3>
+              <p className="font-bold" style={{
+                fontSize: '36px',
+                color: '#f3d54e'
+              }}>{stats.today_count}</p>
             </div>
-            <div className="bg-white rounded-lg shadow p-6">
-              <h3 className="text-sm font-medium text-gray-600 mb-2">This Week</h3>
-              <p className="text-3xl font-bold text-green-600">{stats.week_count}</p>
+            <div className="bg-white p-6" style={{
+              border: '3px solid #003057',
+              borderRadius: '0'
+            }}>
+              <h3 className="mb-2 uppercase" style={{
+                fontSize: '12px',
+                fontWeight: 700,
+                color: '#051c2c',
+                letterSpacing: '0.5px'
+              }}>This Week</h3>
+              <p className="font-bold" style={{
+                fontSize: '36px',
+                color: '#003057'
+              }}>{stats.week_count}</p>
             </div>
-            <div className="bg-white rounded-lg shadow p-6">
-              <h3 className="text-sm font-medium text-gray-600 mb-2">This Month</h3>
-              <p className="text-3xl font-bold text-purple-600">{stats.month_count}</p>
+            <div className="bg-white p-6" style={{
+              border: '3px solid #f3d54e',
+              borderRadius: '0'
+            }}>
+              <h3 className="mb-2 uppercase" style={{
+                fontSize: '12px',
+                fontWeight: 700,
+                color: '#051c2c',
+                letterSpacing: '0.5px'
+              }}>This Month</h3>
+              <p className="font-bold" style={{
+                fontSize: '36px',
+                color: '#f3d54e'
+              }}>{stats.month_count}</p>
             </div>
-            <div className="bg-white rounded-lg shadow p-6">
-              <h3 className="text-sm font-medium text-gray-600 mb-2">All Time</h3>
-              <p className="text-3xl font-bold text-gray-800">{stats.total_count}</p>
+            <div className="bg-white p-6" style={{
+              border: '3px solid #051c2c',
+              borderRadius: '0'
+            }}>
+              <h3 className="mb-2 uppercase" style={{
+                fontSize: '12px',
+                fontWeight: 700,
+                color: '#051c2c',
+                letterSpacing: '0.5px'
+              }}>All Time</h3>
+              <p className="font-bold" style={{
+                fontSize: '36px',
+                color: '#051c2c'
+              }}>{stats.total_count}</p>
             </div>
           </div>
         )}
@@ -89,78 +145,161 @@ export default function AdminDashboard() {
         </div>
 
         {/* Recent Waivers */}
-        <div className="bg-white rounded-lg shadow">
-          <div className="p-6 border-b border-gray-200">
-            <h2 className="text-xl font-bold text-gray-800">Recent Waivers</h2>
+        <div className="bg-white" style={{
+          border: '2px solid #e8e8e8',
+          borderRadius: '0'
+        }}>
+          <div className="p-6" style={{
+            borderBottom: '2px solid #e8e8e8'
+          }}>
+            <h2 className="font-bold uppercase" style={{
+              fontSize: '24px',
+              color: '#051c2c',
+              fontWeight: 700,
+              letterSpacing: '0.5px'
+            }}>Recent Waivers</h2>
           </div>
 
           <div className="overflow-x-auto">
             <table className="w-full">
-              <thead className="bg-gray-50">
+              <thead style={{ backgroundColor: '#051c2c' }}>
                 <tr>
-                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                  <th className="px-6 py-3 text-left uppercase" style={{
+                    fontSize: '11px',
+                    fontWeight: 700,
+                    color: '#ffffff',
+                    letterSpacing: '0.5px'
+                  }}>
                     Date
                   </th>
-                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                  <th className="px-6 py-3 text-left uppercase" style={{
+                    fontSize: '11px',
+                    fontWeight: 700,
+                    color: '#ffffff',
+                    letterSpacing: '0.5px'
+                  }}>
                     Captain
                   </th>
-                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                  <th className="px-6 py-3 text-left uppercase" style={{
+                    fontSize: '11px',
+                    fontWeight: 700,
+                    color: '#ffffff',
+                    letterSpacing: '0.5px'
+                  }}>
                     Boat Type
                   </th>
-                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                  <th className="px-6 py-3 text-left uppercase" style={{
+                    fontSize: '11px',
+                    fontWeight: 700,
+                    color: '#ffffff',
+                    letterSpacing: '0.5px'
+                  }}>
                     Guests
                   </th>
-                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                  <th className="px-6 py-3 text-left uppercase" style={{
+                    fontSize: '11px',
+                    fontWeight: 700,
+                    color: '#ffffff',
+                    letterSpacing: '0.5px'
+                  }}>
                     Score
                   </th>
-                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                  <th className="px-6 py-3 text-left uppercase" style={{
+                    fontSize: '11px',
+                    fontWeight: 700,
+                    color: '#ffffff',
+                    letterSpacing: '0.5px'
+                  }}>
                     Status
                   </th>
-                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                  <th className="px-6 py-3 text-left uppercase" style={{
+                    fontSize: '11px',
+                    fontWeight: 700,
+                    color: '#ffffff',
+                    letterSpacing: '0.5px'
+                  }}>
                     Actions
                   </th>
                 </tr>
               </thead>
-              <tbody className="bg-white divide-y divide-gray-200">
+              <tbody className="bg-white" style={{
+                borderTop: '2px solid #e8e8e8'
+              }}>
                 {recentWaivers.length === 0 ? (
                   <tr>
-                    <td colSpan={7} className="px-6 py-4 text-center text-gray-500">
+                    <td colSpan={7} className="px-6 py-4 text-center" style={{
+                      color: '#141414',
+                      fontSize: '14px',
+                      borderBottom: '1px solid #e8e8e8'
+                    }}>
                       No waivers found
                     </td>
                   </tr>
                 ) : (
                   recentWaivers.map((waiver) => (
-                    <tr key={waiver.id} className="hover:bg-gray-50">
-                      <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
+                    <tr key={waiver.id} className="transition-colors" style={{
+                      borderBottom: '1px solid #e8e8e8'
+                    }}
+                    onMouseEnter={(e) => {
+                      e.currentTarget.style.backgroundColor = '#fcf8f5';
+                    }}
+                    onMouseLeave={(e) => {
+                      e.currentTarget.style.backgroundColor = 'white';
+                    }}>
+                      <td className="px-6 py-4 whitespace-nowrap" style={{
+                        fontSize: '13px',
+                        color: '#141414'
+                      }}>
                         {formatDate(waiver.created_at)}
                       </td>
-                      <td className="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">
+                      <td className="px-6 py-4 whitespace-nowrap font-medium" style={{
+                        fontSize: '13px',
+                        color: '#051c2c'
+                      }}>
                         {waiver.captain_first_name} {waiver.captain_last_name}
                       </td>
-                      <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-600">
+                      <td className="px-6 py-4 whitespace-nowrap" style={{
+                        fontSize: '13px',
+                        color: '#141414'
+                      }}>
                         {waiver.boat_type_name}
                       </td>
-                      <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-600">
+                      <td className="px-6 py-4 whitespace-nowrap" style={{
+                        fontSize: '13px',
+                        color: '#141414'
+                      }}>
                         {waiver.guest_count}
                       </td>
-                      <td className="px-6 py-4 whitespace-nowrap text-sm">
-                        <span className={`font-medium ${waiver.quiz_passed ? 'text-green-600' : 'text-red-600'}`}>
+                      <td className="px-6 py-4 whitespace-nowrap">
+                        <span className="font-bold" style={{
+                          fontSize: '13px',
+                          color: waiver.quiz_passed ? '#f3d54e' : '#dc2626'
+                        }}>
                           {waiver.quiz_score}%
                         </span>
                       </td>
                       <td className="px-6 py-4 whitespace-nowrap">
-                        <span className={`px-2 py-1 text-xs font-medium rounded-full ${
-                          waiver.status === 'waivers_complete'
-                            ? 'bg-green-100 text-green-800'
-                            : 'bg-yellow-100 text-yellow-800'
-                        }`}>
+                        <span className="px-2 py-1 font-bold uppercase" style={{
+                          fontSize: '10px',
+                          backgroundColor: waiver.status === 'waivers_complete' ? '#f3d54e' : '#fcf8f5',
+                          color: waiver.status === 'waivers_complete' ? '#051c2c' : '#141414',
+                          border: waiver.status === 'waivers_complete' ? '2px solid #f3d54e' : '2px solid #e8e8e8',
+                          borderRadius: '0',
+                          letterSpacing: '0.5px'
+                        }}>
                           {waiver.status.replace('_', ' ')}
                         </span>
                       </td>
-                      <td className="px-6 py-4 whitespace-nowrap text-sm">
+                      <td className="px-6 py-4 whitespace-nowrap">
                         <a
                           href={`/api/pdf/${waiver.id}`}
-                          className="text-blue-600 hover:text-blue-800 font-medium"
+                          className="font-bold uppercase transition-colors"
+                          style={{
+                            fontSize: '12px',
+                            color: '#003057',
+                            textDecoration: 'none',
+                            letterSpacing: '0.5px'
+                          }}
                           target="_blank"
                           rel="noopener noreferrer"
                         >
@@ -174,8 +313,15 @@ export default function AdminDashboard() {
             </table>
           </div>
 
-          <div className="p-4 border-t border-gray-200 text-center">
-            <a href="/admin/waivers" className="text-blue-600 hover:text-blue-800 font-medium">
+          <div className="p-4 text-center" style={{
+            borderTop: '2px solid #e8e8e8'
+          }}>
+            <a href="/admin/waivers" className="font-bold uppercase transition-colors" style={{
+              fontSize: '13px',
+              color: '#003057',
+              textDecoration: 'none',
+              letterSpacing: '0.5px'
+            }}>
               View All Waivers →
             </a>
           </div>
