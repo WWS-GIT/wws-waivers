@@ -19,6 +19,7 @@ export interface Question {
   correct_answer: 'A' | 'B' | 'C' | 'D';
   active: boolean;
   created_at: Date;
+  boat_type_ids?: number[];
 }
 
 export type SessionStatus = 'started' | 'video_complete' | 'quiz_passed' | 'waivers_complete';
@@ -29,6 +30,9 @@ export interface WaiverSession {
   captain_first_name: string;
   captain_last_name: string;
   guest_count: number;
+  original_guest_count?: number;
+  guest_count_adjusted: boolean;
+  guest_adjustment_reason?: string;
   video_completed: boolean;
   video_completed_at?: Date;
   quiz_score?: number;

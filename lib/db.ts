@@ -55,13 +55,29 @@ export async function getQuestions(activeOnly = true) {
   return rows as Question[];
 }
 
-export async function getRandomQuestions(count: number) {
-  const { rows } = await sql`
-    SELECT * FROM questions
-    WHERE active = true
-    ORDER BY RANDOM()
-    LIMIT ${count}
-  `;
+export async function getRandomQuestions(count: number, boatTypeId?: number) {
+  let query;
+
+  if (boatTypeId) {
+    // Filter questions by boat type
+    query = sql`
+      SELECT DISTINCT q.* FROM questions q
+      INNER JOIN question_boat_types qbt ON q.id = qbt.question_id
+      WHERE q.active = true AND qbt.boat_type_id = ${boatTypeId}
+      ORDER BY RANDOM()
+      LIMIT ${count}
+    `;
+  } else {
+    // No boat type filter, get all active questions
+    query = sql`
+      SELECT * FROM questions
+      WHERE active = true
+      ORDER BY RANDOM()
+      LIMIT ${count}
+    `;
+  }
+
+  const { rows } = await query;
   return rows as Question[];
 }
 

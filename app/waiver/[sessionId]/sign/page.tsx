@@ -72,11 +72,8 @@ export default function SignPage() {
         setFullName('');
         setSaving(false);
       } else {
-        // All signatures collected, mark session as complete
-        await fetch(`/api/sessions/${sessionId}/complete`, {
-          method: 'POST',
-        });
-        router.push(`/waiver/${sessionId}/complete`);
+        // All signatures collected, go to review page
+        router.push(`/waiver/${sessionId}/review`);
       }
     } catch (err) {
       console.error('Error saving signature:', err);

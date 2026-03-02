@@ -1,8 +1,8 @@
 import { getRandomQuestions, getQuestionById } from './db';
 import type { Question, QuizQuestion, QuizSubmission, QuizResult } from '@/types';
 
-export async function generateQuiz(count: number): Promise<QuizQuestion[]> {
-  const questions = await getRandomQuestions(count);
+export async function generateQuiz(count: number, boatTypeId?: number): Promise<QuizQuestion[]> {
+  const questions = await getRandomQuestions(count, boatTypeId);
 
   return questions.map((q) => ({
     id: q.id,

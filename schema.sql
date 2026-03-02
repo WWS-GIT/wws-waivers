@@ -24,6 +24,13 @@ CREATE TABLE IF NOT EXISTS questions (
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
 
+-- Question Boat Types Junction Table (many-to-many)
+CREATE TABLE IF NOT EXISTS question_boat_types (
+    question_id INTEGER REFERENCES questions(id) ON DELETE CASCADE,
+    boat_type_id INTEGER REFERENCES boat_types(id) ON DELETE CASCADE,
+    PRIMARY KEY (question_id, boat_type_id)
+);
+
 -- Waiver Sessions Table
 CREATE TABLE IF NOT EXISTS waiver_sessions (
     id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
@@ -31,6 +38,9 @@ CREATE TABLE IF NOT EXISTS waiver_sessions (
     captain_first_name VARCHAR(255) NOT NULL,
     captain_last_name VARCHAR(255) NOT NULL,
     guest_count INTEGER NOT NULL CHECK (guest_count >= 1 AND guest_count <= 12),
+    original_guest_count INTEGER,
+    guest_count_adjusted BOOLEAN DEFAULT false,
+    guest_adjustment_reason TEXT,
     video_completed BOOLEAN DEFAULT false,
     video_completed_at TIMESTAMP,
     quiz_score INTEGER,
@@ -107,4 +117,11 @@ INSERT INTO questions (question_text, option_a, option_b, option_c, option_d, co
     ('If you see someone in distress in the water, you should:', 'Jump in immediately to help', 'Throw them a flotation device and call for help', 'Speed toward them quickly', 'Signal for them to swim to you', 'B'),
     ('Navigation lights must be used:', 'Only at night', 'From sunset to sunrise and in reduced visibility', 'Only in harbor', 'Never on small boats', 'B'),
     ('The best way to avoid carbon monoxide poisoning on a boat is:', 'Keep enclosed areas well ventilated', 'Run engine at full speed', 'Close all hatches', 'Disable ventilation fans', 'A')
+ON CONFLICT DO NOTHING;
+
+-- Associate all questions with all boat types (for now)
+INSERT INTO question_boat_types (question_id, boat_type_id)
+SELECT q.id, b.id
+FROM questions q
+CROSS JOIN boat_types b
 ON CONFLICT DO NOTHING;
