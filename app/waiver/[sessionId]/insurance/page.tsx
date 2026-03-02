@@ -129,6 +129,21 @@ export default function InsurancePage() {
       <div className="max-w-4xl mx-auto px-4 py-16">
         {/* Header */}
         <div className="text-center mb-8" style={{ padding: '30px 0' }}>
+          <div className="mb-8 flex justify-center">
+            <div className="inline-block px-12 py-6" style={{
+              backgroundColor: '#051c2c',
+              borderRadius: '0'
+            }}>
+              <img
+                src="/wharfside-logo.png"
+                alt="Wharfside Watersports"
+                style={{
+                  height: '80px',
+                  width: 'auto'
+                }}
+              />
+            </div>
+          </div>
           <h1 className="font-bold mb-3 uppercase" style={{
             color: '#051c2c',
             fontSize: '45px',
