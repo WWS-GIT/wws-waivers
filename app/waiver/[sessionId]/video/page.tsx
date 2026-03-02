@@ -59,10 +59,13 @@ export default function VideoPage() {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-gradient-to-b from-blue-50 to-white flex items-center justify-center">
+      <div className="min-h-screen flex items-center justify-center" style={{ backgroundColor: '#fcf8f5' }}>
         <div className="text-center">
-          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600 mx-auto"></div>
-          <p className="mt-4 text-gray-600">Loading...</p>
+          <div className="animate-spin rounded-full h-12 w-12 mx-auto" style={{
+            border: '3px solid #e8e8e8',
+            borderTopColor: '#051c2c'
+          }}></div>
+          <p className="mt-4" style={{ color: '#141414', fontSize: '14px' }}>Loading...</p>
         </div>
       </div>
     );
@@ -70,34 +73,49 @@ export default function VideoPage() {
 
   if (error) {
     return (
-      <div className="min-h-screen bg-gradient-to-b from-blue-50 to-white flex items-center justify-center">
-        <div className="bg-red-50 border border-red-300 text-red-800 px-6 py-4 rounded-lg">
-          <p className="font-bold">Error</p>
-          <p>{error}</p>
+      <div className="min-h-screen flex items-center justify-center" style={{ backgroundColor: '#fcf8f5' }}>
+        <div className="px-6 py-4" style={{
+          backgroundColor: '#fff',
+          border: '3px solid #dc2626',
+          color: '#dc2626'
+        }}>
+          <p className="font-bold uppercase" style={{ letterSpacing: '0.5px' }}>Error</p>
+          <p style={{ fontSize: '14px' }}>{error}</p>
         </div>
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-b from-blue-50 to-white">
-      <div className="max-w-4xl mx-auto px-4 py-16">
+    <div className="min-h-screen" style={{ backgroundColor: '#fcf8f5' }}>
+      <div className="max-w-5xl mx-auto px-4 py-16">
         {/* Header */}
-        <div className="text-center mb-8">
-          <h1 className="text-4xl font-bold text-blue-600 mb-2">
+        <div className="text-center mb-8" style={{ padding: '30px 0' }}>
+          <h1 className="font-bold mb-3 uppercase" style={{
+            color: '#051c2c',
+            fontSize: '45px',
+            fontWeight: 700,
+            letterSpacing: '1px'
+          }}>
             Training Video
           </h1>
-          <p className="text-gray-600">
+          <p style={{
+            color: '#141414',
+            fontSize: '16px'
+          }}>
             Step 1 of 3: Watch the complete safety training video
           </p>
         </div>
 
         {/* Video Card */}
-        <div className="bg-white rounded-lg shadow-xl p-8 mb-6">
+        <div className="bg-white mb-6" style={{ padding: '40px' }}>
           <div className="mb-6">
-            <div className="bg-blue-50 border-l-4 border-blue-500 p-4 mb-6">
-              <p className="text-blue-800">
-                <strong>Important:</strong> You must watch the entire video before proceeding to the quiz. The video contains essential safety information for operating your vessel.
+            <div className="p-5 mb-6" style={{
+              backgroundColor: '#051c2c',
+              borderLeft: '4px solid #f3d54e'
+            }}>
+              <p style={{ color: '#ffffff', fontSize: '15px' }}>
+                <strong style={{ color: '#f3d54e' }}>IMPORTANT:</strong> You must watch the entire video before proceeding to the quiz. The video contains essential safety information for operating your vessel.
               </p>
             </div>
 
@@ -105,16 +123,43 @@ export default function VideoPage() {
           </div>
 
           {/* Continue Button */}
-          <div className="text-center pt-6">
+          <div className="text-center" style={{ paddingTop: '30px' }}>
             <button
               onClick={handleContinue}
               disabled={!videoCompleted}
-              className="bg-blue-600 hover:bg-blue-700 disabled:bg-gray-400 disabled:cursor-not-allowed text-white font-bold text-lg px-12 py-4 rounded-lg shadow-lg transition-colors duration-200"
+              className="font-bold uppercase transition-all duration-200"
+              style={{
+                backgroundColor: videoCompleted ? '#051c2c' : '#9ca3af',
+                color: '#ffffff',
+                border: videoCompleted ? '2px solid #051c2c' : '2px solid #9ca3af',
+                borderRadius: '0',
+                padding: '16px 48px',
+                fontSize: '15px',
+                fontWeight: 700,
+                letterSpacing: '1px',
+                cursor: videoCompleted ? 'pointer' : 'not-allowed'
+              }}
+              onMouseEnter={(e) => {
+                if (videoCompleted) {
+                  e.currentTarget.style.backgroundColor = '#f3d54e';
+                  e.currentTarget.style.borderColor = '#f3d54e';
+                }
+              }}
+              onMouseLeave={(e) => {
+                if (videoCompleted) {
+                  e.currentTarget.style.backgroundColor = '#051c2c';
+                  e.currentTarget.style.borderColor = '#051c2c';
+                }
+              }}
             >
               {videoCompleted ? 'Continue to Quiz →' : 'Complete Video to Continue'}
             </button>
             {!videoCompleted && (
-              <p className="text-sm text-gray-500 mt-2">
+              <p className="mt-3" style={{
+                fontSize: '13px',
+                color: '#141414',
+                fontStyle: 'italic'
+              }}>
                 The button will activate once you finish the video
               </p>
             )}
@@ -122,10 +167,25 @@ export default function VideoPage() {
         </div>
 
         {/* Progress Indicator */}
-        <div className="flex items-center justify-center space-x-2">
-          <div className="w-3 h-3 bg-blue-600 rounded-full"></div>
-          <div className="w-3 h-3 bg-gray-300 rounded-full"></div>
-          <div className="w-3 h-3 bg-gray-300 rounded-full"></div>
+        <div className="flex items-center justify-center space-x-3">
+          <div style={{
+            width: '12px',
+            height: '12px',
+            backgroundColor: '#f3d54e',
+            borderRadius: '0'
+          }}></div>
+          <div style={{
+            width: '12px',
+            height: '12px',
+            backgroundColor: '#e8e8e8',
+            borderRadius: '0'
+          }}></div>
+          <div style={{
+            width: '12px',
+            height: '12px',
+            backgroundColor: '#e8e8e8',
+            borderRadius: '0'
+          }}></div>
         </div>
       </div>
     </div>

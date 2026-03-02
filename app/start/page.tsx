@@ -82,24 +82,40 @@ export default function StartPage() {
     formData.boat_type_id !== '';
 
   return (
-    <div className="min-h-screen bg-gradient-to-b from-gray-50 to-white">
-      <div className="max-w-2xl mx-auto px-4 py-16">
+    <div className="min-h-screen" style={{ backgroundColor: '#fcf8f5' }}>
+      <div className="max-w-3xl mx-auto px-4 py-16">
         {/* Header */}
-        <div className="text-center mb-8">
-          <h1 className="text-4xl font-bold mb-2 uppercase" style={{ color: '#051c2c' }}>
+        <div className="text-center mb-8" style={{ padding: '30px 0' }}>
+          <h1 className="font-bold mb-3 uppercase" style={{
+            color: '#051c2c',
+            fontSize: '45px',
+            fontWeight: 700,
+            letterSpacing: '1px'
+          }}>
             Getting Started
           </h1>
-          <p style={{ color: '#003057' }}>
+          <p style={{
+            color: '#141414',
+            fontSize: '16px'
+          }}>
             Please provide some basic information to begin
           </p>
         </div>
 
         {/* Form Card */}
-        <div className="bg-white shadow-xl p-8" style={{ borderRadius: '2px' }}>
+        <div className="bg-white p-8" style={{
+          borderRadius: '0',
+          padding: '50px 40px'
+        }}>
           <form onSubmit={handleSubmit} className="space-y-6">
             {/* Captain First Name */}
             <div>
-              <label htmlFor="captain_first_name" className="block text-sm font-medium mb-2 uppercase" style={{ color: '#051c2c' }}>
+              <label htmlFor="captain_first_name" className="block mb-3 uppercase" style={{
+                color: '#051c2c',
+                fontSize: '14px',
+                fontWeight: 700,
+                letterSpacing: '0.5px'
+              }}>
                 Captain First Name *
               </label>
               <input
@@ -109,12 +125,14 @@ export default function StartPage() {
                 value={formData.captain_first_name}
                 onChange={handleChange}
                 required
-                className="w-full px-4 py-3 border focus:ring-2 focus:border-transparent"
+                className="w-full px-4 py-3 border transition-colors"
                 style={{
                   borderColor: '#e8e8e8',
-                  borderRadius: '2px',
-                  color: '#051c2c',
-                  backgroundColor: 'white'
+                  borderRadius: '0',
+                  borderWidth: '2px',
+                  color: '#141414',
+                  backgroundColor: 'white',
+                  fontSize: '14px'
                 }}
                 placeholder="Enter first name"
               />
@@ -122,7 +140,12 @@ export default function StartPage() {
 
             {/* Captain Last Name */}
             <div>
-              <label htmlFor="captain_last_name" className="block text-sm font-medium mb-2 uppercase" style={{ color: '#051c2c' }}>
+              <label htmlFor="captain_last_name" className="block mb-3 uppercase" style={{
+                color: '#051c2c',
+                fontSize: '14px',
+                fontWeight: 700,
+                letterSpacing: '0.5px'
+              }}>
                 Captain Last Name *
               </label>
               <input
@@ -132,12 +155,14 @@ export default function StartPage() {
                 value={formData.captain_last_name}
                 onChange={handleChange}
                 required
-                className="w-full px-4 py-3 border focus:ring-2 focus:border-transparent"
+                className="w-full px-4 py-3 border transition-colors"
                 style={{
                   borderColor: '#e8e8e8',
-                  borderRadius: '2px',
-                  color: '#051c2c',
-                  backgroundColor: 'white'
+                  borderRadius: '0',
+                  borderWidth: '2px',
+                  color: '#141414',
+                  backgroundColor: 'white',
+                  fontSize: '14px'
                 }}
                 placeholder="Enter last name"
               />
@@ -145,7 +170,12 @@ export default function StartPage() {
 
             {/* Boat Type */}
             <div>
-              <label htmlFor="boat_type_id" className="block text-sm font-medium mb-2 uppercase" style={{ color: '#051c2c' }}>
+              <label htmlFor="boat_type_id" className="block mb-3 uppercase" style={{
+                color: '#051c2c',
+                fontSize: '14px',
+                fontWeight: 700,
+                letterSpacing: '0.5px'
+              }}>
                 Boat Type *
               </label>
               <select
@@ -154,12 +184,14 @@ export default function StartPage() {
                 value={formData.boat_type_id}
                 onChange={handleChange}
                 required
-                className="w-full px-4 py-3 border focus:ring-2 focus:border-transparent"
+                className="w-full px-4 py-3 border transition-colors"
                 style={{
                   borderColor: '#e8e8e8',
-                  borderRadius: '2px',
-                  color: '#051c2c',
-                  backgroundColor: 'white'
+                  borderRadius: '0',
+                  borderWidth: '2px',
+                  color: '#141414',
+                  backgroundColor: 'white',
+                  fontSize: '14px'
                 }}
               >
                 <option value="">Select a boat type</option>
@@ -173,7 +205,12 @@ export default function StartPage() {
 
             {/* Guest Count */}
             <div>
-              <label htmlFor="guest_count" className="block text-sm font-medium mb-2 uppercase" style={{ color: '#051c2c' }}>
+              <label htmlFor="guest_count" className="block mb-3 uppercase" style={{
+                color: '#051c2c',
+                fontSize: '14px',
+                fontWeight: 700,
+                letterSpacing: '0.5px'
+              }}>
                 Total Number of Guests 18 Years and Older (including captain) *
               </label>
               <select
@@ -183,12 +220,14 @@ export default function StartPage() {
                 onChange={handleChange}
                 required
                 disabled={!formData.boat_type_id}
-                className="w-full px-4 py-3 border focus:ring-2 focus:border-transparent"
+                className="w-full px-4 py-3 border transition-colors"
                 style={{
                   borderColor: '#e8e8e8',
-                  borderRadius: '2px',
-                  color: '#051c2c',
-                  backgroundColor: formData.boat_type_id ? 'white' : '#f3f4f6'
+                  borderRadius: '0',
+                  borderWidth: '2px',
+                  color: '#141414',
+                  backgroundColor: formData.boat_type_id ? 'white' : '#fcf8f5',
+                  fontSize: '14px'
                 }}
               >
                 {Array.from({ length: selectedBoatCapacity }, (_, i) => i + 1).map((num) => (
@@ -197,7 +236,11 @@ export default function StartPage() {
                   </option>
                 ))}
               </select>
-              <p className="mt-2 text-sm" style={{ color: '#6b7280' }}>
+              <p className="mt-3" style={{
+                color: '#141414',
+                fontSize: '13px',
+                fontStyle: 'italic'
+              }}>
                 {formData.boat_type_id
                   ? 'Each guest 18 years and older will need to sign the waiver individually'
                   : 'Please select a boat type first'}
@@ -205,24 +248,32 @@ export default function StartPage() {
             </div>
 
             {/* Submit Button */}
-            <div className="pt-4">
+            <div style={{ paddingTop: '30px' }}>
               <button
                 type="submit"
                 disabled={!isFormValid || loading}
-                className="w-full text-white font-bold text-lg px-8 py-4 shadow-lg transition-colors duration-200 uppercase"
+                className="w-full font-bold uppercase transition-all duration-200"
                 style={{
                   backgroundColor: !isFormValid || loading ? '#9ca3af' : '#051c2c',
-                  borderRadius: '2px',
+                  color: '#ffffff',
+                  border: !isFormValid || loading ? '2px solid #9ca3af' : '2px solid #051c2c',
+                  borderRadius: '0',
+                  padding: '16px 32px',
+                  fontSize: '15px',
+                  fontWeight: 700,
+                  letterSpacing: '1px',
                   cursor: !isFormValid || loading ? 'not-allowed' : 'pointer'
                 }}
                 onMouseEnter={(e) => {
                   if (isFormValid && !loading) {
-                    e.currentTarget.style.backgroundColor = '#003057';
+                    e.currentTarget.style.backgroundColor = '#f3d54e';
+                    e.currentTarget.style.borderColor = '#f3d54e';
                   }
                 }}
                 onMouseLeave={(e) => {
                   if (isFormValid && !loading) {
                     e.currentTarget.style.backgroundColor = '#051c2c';
+                    e.currentTarget.style.borderColor = '#051c2c';
                   }
                 }}
               >
@@ -233,8 +284,14 @@ export default function StartPage() {
         </div>
 
         {/* Back Link */}
-        <div className="mt-6 text-center">
-          <a href="/" className="underline" style={{ color: '#003057' }}>
+        <div className="text-center" style={{ marginTop: '30px' }}>
+          <a href="/" className="uppercase transition-colors" style={{
+            color: '#003057',
+            fontSize: '14px',
+            fontWeight: 700,
+            textDecoration: 'none',
+            letterSpacing: '0.5px'
+          }}>
             ← Back to Home
           </a>
         </div>

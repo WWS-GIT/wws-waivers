@@ -4,53 +4,89 @@ import Link from 'next/link';
 
 export default function HomePage() {
   return (
-    <div className="min-h-screen bg-gradient-to-b from-gray-50 to-white">
-      <div className="max-w-4xl mx-auto px-4 py-16">
+    <div className="min-h-screen" style={{ backgroundColor: '#fcf8f5' }}>
+      <div className="max-w-6xl mx-auto px-4 py-16">
         {/* Header */}
-        <div className="text-center mb-12">
-          <h1 className="text-5xl font-bold mb-4" style={{ color: '#051c2c' }}>
+        <div className="text-center mb-12" style={{ padding: '50px 0 30px' }}>
+          <h1 className="font-bold mb-4 uppercase" style={{
+            color: '#051c2c',
+            fontSize: '80px',
+            fontWeight: 700,
+            letterSpacing: '1px',
+            lineHeight: 1.2
+          }}>
             WHARFSIDE WATERSPORTS
           </h1>
-          <p className="text-xl" style={{ color: '#003057' }}>
+          <p style={{
+            color: '#003057',
+            fontSize: '18px',
+            fontWeight: 400,
+            letterSpacing: '0.5px'
+          }}>
             US Virgin Islands Boat Rental
           </p>
         </div>
 
         {/* Welcome Card */}
-        <div className="bg-white rounded-lg shadow-xl p-8 md:p-12 mb-8">
-          <h2 className="text-3xl font-bold text-gray-800 mb-6">
+        <div className="bg-white mb-8" style={{ padding: '50px 40px', border: 'none' }}>
+          <h2 className="font-bold mb-6 uppercase" style={{
+            color: '#051c2c',
+            fontSize: '36px',
+            fontWeight: 700,
+            letterSpacing: '0.5px'
+          }}>
             Welcome to Your Boating Adventure!
           </h2>
 
-          <p className="text-lg text-gray-700 mb-6">
+          <p className="mb-6" style={{
+            fontSize: '16px',
+            color: '#141414',
+            lineHeight: 1.8
+          }}>
             Before you take to the beautiful waters of the US Virgin Islands, we need to complete a few quick steps to ensure your safety and compliance with local regulations.
           </p>
 
-          <div className="border-l-4 p-6 mb-8" style={{ backgroundColor: '#f9fafb', borderColor: '#f3d54e' }}>
-            <h3 className="font-bold text-lg mb-3" style={{ color: '#051c2c' }}>
+          <div className="p-6 mb-8" style={{
+            backgroundColor: '#051c2c',
+            borderLeft: '4px solid #f3d54e'
+          }}>
+            <h3 className="font-bold mb-4 uppercase" style={{
+              color: '#f3d54e',
+              fontSize: '18px',
+              fontWeight: 700,
+              letterSpacing: '0.5px'
+            }}>
               WHAT TO EXPECT:
             </h3>
-            <ul className="space-y-3" style={{ color: '#051c2c' }}>
+            <ul className="space-y-3" style={{ color: '#ffffff' }}>
               <li className="flex items-start">
-                <span className="font-bold mr-3" style={{ color: '#f3d54e' }}>1.</span>
-                <span><strong>Training Video</strong> - Watch a short safety and operation video (5-10 minutes)</span>
+                <span className="font-bold mr-3" style={{ color: '#f3d54e', fontSize: '20px' }}>1.</span>
+                <span style={{ fontSize: '15px' }}><strong>Training Video</strong> - Watch a short safety and operation video (5-10 minutes)</span>
               </li>
               <li className="flex items-start">
-                <span className="font-bold mr-3" style={{ color: '#f3d54e' }}>2.</span>
-                <span><strong>Safety Quiz</strong> - Complete a brief quiz to test your knowledge (5 questions)</span>
+                <span className="font-bold mr-3" style={{ color: '#f3d54e', fontSize: '20px' }}>2.</span>
+                <span style={{ fontSize: '15px' }}><strong>Safety Quiz</strong> - Complete a brief quiz to test your knowledge (5 questions)</span>
               </li>
               <li className="flex items-start">
-                <span className="font-bold mr-3" style={{ color: '#f3d54e' }}>3.</span>
-                <span><strong>Digital Waiver</strong> - Sign the waiver for you and your guests</span>
+                <span className="font-bold mr-3" style={{ color: '#f3d54e', fontSize: '20px' }}>3.</span>
+                <span style={{ fontSize: '15px' }}><strong>Digital Waiver</strong> - Sign the waiver for you and your guests</span>
               </li>
             </ul>
           </div>
 
-          <div className="border-l-4 p-6 mb-8" style={{ backgroundColor: '#fff9e6', borderColor: '#003057' }}>
-            <h3 className="font-bold text-lg mb-2" style={{ color: '#003057' }}>
+          <div className="p-6 mb-8" style={{
+            backgroundColor: '#fcf8f5',
+            borderLeft: '4px solid #003057'
+          }}>
+            <h3 className="font-bold mb-3 uppercase" style={{
+              color: '#003057',
+              fontSize: '18px',
+              fontWeight: 700,
+              letterSpacing: '0.5px'
+            }}>
               IMPORTANT NOTES:
             </h3>
-            <ul className="space-y-2" style={{ color: '#051c2c' }}>
+            <ul className="space-y-2" style={{ color: '#141414', fontSize: '15px' }}>
               <li>• Total time: approximately 15-20 minutes</li>
               <li>• You must pass the quiz with 80% or higher</li>
               <li>• All guests 18 years and older must sign the waiver individually</li>
@@ -58,13 +94,29 @@ export default function HomePage() {
             </ul>
           </div>
 
-          <div className="text-center">
+          <div className="text-center" style={{ paddingTop: '30px' }}>
             <Link
               href="/start"
-              className="inline-block text-white font-bold text-xl px-12 py-4 shadow-lg transition-colors duration-200 uppercase"
-              style={{ backgroundColor: '#051c2c', borderRadius: '2px' }}
-              onMouseEnter={(e) => e.currentTarget.style.backgroundColor = '#003057'}
-              onMouseLeave={(e) => e.currentTarget.style.backgroundColor = '#051c2c'}
+              className="inline-block font-bold uppercase transition-all duration-200"
+              style={{
+                backgroundColor: '#051c2c',
+                color: '#ffffff',
+                border: '2px solid #051c2c',
+                borderRadius: '0',
+                padding: '16px 48px',
+                fontSize: '15px',
+                fontWeight: 700,
+                letterSpacing: '1px',
+                textDecoration: 'none'
+              }}
+              onMouseEnter={(e) => {
+                e.currentTarget.style.backgroundColor = '#f3d54e';
+                e.currentTarget.style.borderColor = '#f3d54e';
+              }}
+              onMouseLeave={(e) => {
+                e.currentTarget.style.backgroundColor = '#051c2c';
+                e.currentTarget.style.borderColor = '#051c2c';
+              }}
             >
               Get Started
             </Link>
@@ -72,9 +124,13 @@ export default function HomePage() {
         </div>
 
         {/* Footer Info */}
-        <div className="text-center text-gray-600 text-sm">
+        <div className="text-center" style={{
+          color: '#141414',
+          fontSize: '14px',
+          paddingTop: '30px'
+        }}>
           <p>Questions? Contact us at the rental desk or call (340) 555-0100</p>
-          <p className="mt-2">© 2024 Wharfside Watersports. All rights reserved.</p>
+          <p style={{ marginTop: '10px' }}>© 2024 Wharfside Watersports. All rights reserved.</p>
         </div>
       </div>
     </div>
