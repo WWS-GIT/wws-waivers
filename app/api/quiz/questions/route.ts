@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { getConfig, getSession } from '@/lib/db';
+import { getConfig, getSessionById } from '@/lib/db';
 import { generateQuiz } from '@/lib/quiz';
 
 export async function GET(request: NextRequest) {
@@ -15,7 +15,7 @@ export async function GET(request: NextRequest) {
     }
 
     // Get session to find boat type
-    const session = await getSession(sessionId);
+    const session = await getSessionById(sessionId);
     if (!session) {
       return NextResponse.json(
         { error: 'Session not found' },
