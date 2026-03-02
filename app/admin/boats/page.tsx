@@ -130,8 +130,11 @@ export default function BoatTypesPage() {
                   type="number"
                   min="1"
                   max="12"
-                  value={formData.capacity}
-                  onChange={(e) => setFormData({ ...formData, capacity: parseInt(e.target.value) })}
+                  value={formData.capacity || ''}
+                  onChange={(e) => {
+                    const val = parseInt(e.target.value);
+                    setFormData({ ...formData, capacity: isNaN(val) ? 0 : val });
+                  }}
                   required
                   className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
                   placeholder="e.g., 3"
