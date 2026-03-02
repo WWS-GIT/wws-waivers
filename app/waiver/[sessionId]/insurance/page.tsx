@@ -71,7 +71,7 @@ export default function InsurancePage() {
       // Prepare acceptances for submission
       const acceptancesArray = damageItems.map((item) => ({
         item_name: item.item_name,
-        item_price: item.price,
+        item_price: parseFloat(item.price.toString()),
         accepted: acceptances[item.id],
       }));
 
@@ -203,7 +203,7 @@ export default function InsurancePage() {
                         color: '#141414',
                         fontSize: '20px'
                       }}>
-                        ${item.price.toFixed(2)}
+                        ${parseFloat(item.price.toString()).toFixed(2)}
                       </p>
                     </div>
 

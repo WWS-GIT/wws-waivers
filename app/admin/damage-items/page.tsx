@@ -298,7 +298,7 @@ export default function DamageItemsPage() {
                             </span>
                           </div>
                           <p className="text-sm text-gray-600">
-                            Price: ${item.price.toFixed(2)} • Order: {item.display_order}
+                            Price: ${parseFloat(item.price.toString()).toFixed(2)} • Order: {item.display_order}
                           </p>
                         </div>
                         <div className="flex gap-2 ml-4">

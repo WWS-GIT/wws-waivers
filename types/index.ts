@@ -51,7 +51,7 @@ export interface DamageItem {
   id: number;
   boat_type_id: number;
   item_name: string;
-  price: number;
+  price: number | string; // PostgreSQL DECIMAL returns as string
   display_order: number;
   active: boolean;
   created_at: Date;
@@ -61,7 +61,7 @@ export interface DamageAcceptance {
   id: number;
   session_id: string;
   item_name: string;
-  item_price: number;
+  item_price: number | string; // PostgreSQL DECIMAL returns as string
   accepted: boolean;
   created_at: Date;
 }

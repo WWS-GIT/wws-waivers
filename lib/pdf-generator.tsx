@@ -184,7 +184,7 @@ export const WaiverPDF: React.FC<WaiverPDFProps> = ({ session, boatType, signatu
             {damageAcceptances.map((acceptance, index) => (
               <View key={index} style={styles.row}>
                 <Text style={styles.label}>
-                  {acceptance.item_name} (${acceptance.item_price.toFixed(2)}):
+                  {acceptance.item_name} (${parseFloat(acceptance.item_price.toString()).toFixed(2)}):
                 </Text>
                 <Text style={[
                   styles.value,
