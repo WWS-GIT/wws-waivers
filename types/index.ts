@@ -22,7 +22,7 @@ export interface Question {
   boat_type_ids?: number[];
 }
 
-export type SessionStatus = 'started' | 'video_complete' | 'quiz_passed' | 'waivers_complete';
+export type SessionStatus = 'started' | 'video_complete' | 'quiz_passed' | 'insurance_complete' | 'waivers_complete';
 
 export interface WaiverSession {
   id: string; // UUID
@@ -39,10 +39,31 @@ export interface WaiverSession {
   quiz_attempts: number;
   quiz_passed: boolean;
   quiz_completed_at?: Date;
+  insurance_completed: boolean;
+  insurance_completed_at?: Date;
   status: SessionStatus;
   created_at: Date;
   expires_at?: Date;
   advance_token?: string;
+}
+
+export interface DamageItem {
+  id: number;
+  boat_type_id: number;
+  item_name: string;
+  price: number;
+  display_order: number;
+  active: boolean;
+  created_at: Date;
+}
+
+export interface DamageAcceptance {
+  id: number;
+  session_id: string;
+  item_name: string;
+  item_price: number;
+  accepted: boolean;
+  created_at: Date;
 }
 
 export interface WaiverSignature {
@@ -170,4 +191,20 @@ export interface ConfigUpdate {
   passing_score?: string;
   questions_per_quiz?: string;
   admin_password?: string;
+}
+
+export interface DamageItemFormData {
+  item_name: string;
+  price: number;
+  display_order: number;
+  active: boolean;
+}
+
+export interface DamageAcceptanceSubmission {
+  session_id: string;
+  acceptances: {
+    item_name: string;
+    item_price: number;
+    accepted: boolean;
+  }[];
 }

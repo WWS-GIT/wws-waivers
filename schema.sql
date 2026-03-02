@@ -47,10 +47,33 @@ CREATE TABLE IF NOT EXISTS waiver_sessions (
     quiz_attempts INTEGER DEFAULT 0,
     quiz_passed BOOLEAN DEFAULT false,
     quiz_completed_at TIMESTAMP,
-    status VARCHAR(50) DEFAULT 'started' CHECK (status IN ('started', 'video_complete', 'quiz_passed', 'waivers_complete')),
+    insurance_completed BOOLEAN DEFAULT false,
+    insurance_completed_at TIMESTAMP,
+    status VARCHAR(50) DEFAULT 'started' CHECK (status IN ('started', 'video_complete', 'quiz_passed', 'insurance_complete', 'waivers_complete')),
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     expires_at TIMESTAMP,
     advance_token VARCHAR(255) UNIQUE
+);
+
+-- Damage Items Table (configurable per boat type)
+CREATE TABLE IF NOT EXISTS damage_items (
+    id SERIAL PRIMARY KEY,
+    boat_type_id INTEGER REFERENCES boat_types(id) ON DELETE CASCADE,
+    item_name VARCHAR(255) NOT NULL,
+    price DECIMAL(10, 2) NOT NULL,
+    display_order INTEGER DEFAULT 0,
+    active BOOLEAN DEFAULT true,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+-- Damage Acceptances Table (user responses per session)
+CREATE TABLE IF NOT EXISTS damage_acceptances (
+    id SERIAL PRIMARY KEY,
+    session_id UUID REFERENCES waiver_sessions(id) ON DELETE CASCADE,
+    item_name VARCHAR(255) NOT NULL,
+    item_price DECIMAL(10, 2) NOT NULL,
+    accepted BOOLEAN NOT NULL,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
 
 -- Waiver Signatures Table
@@ -80,6 +103,8 @@ CREATE INDEX IF NOT EXISTS idx_sessions_token ON waiver_sessions(advance_token);
 CREATE INDEX IF NOT EXISTS idx_signatures_session ON waiver_signatures(session_id);
 CREATE INDEX IF NOT EXISTS idx_questions_active ON questions(active);
 CREATE INDEX IF NOT EXISTS idx_boat_types_active ON boat_types(active);
+CREATE INDEX IF NOT EXISTS idx_damage_items_boat_type ON damage_items(boat_type_id, active);
+CREATE INDEX IF NOT EXISTS idx_damage_acceptances_session ON damage_acceptances(session_id);
 
 -- Insert default configuration values
 INSERT INTO config (key, value, description) VALUES
@@ -124,4 +149,22 @@ INSERT INTO question_boat_types (question_id, boat_type_id)
 SELECT q.id, b.id
 FROM questions q
 CROSS JOIN boat_types b
+ON CONFLICT DO NOTHING;
+
+-- Insert sample damage items for each boat type
+INSERT INTO damage_items (boat_type_id, item_name, price, display_order) VALUES
+    (1, 'Propeller', 450.00, 1),
+    (1, 'Hull Damage', 800.00, 2),
+    (1, 'Oar/Paddle', 75.00, 3),
+    (1, 'Anchor', 125.00, 4),
+    (2, 'Propeller', 650.00, 1),
+    (2, 'Hull Damage', 1500.00, 2),
+    (2, 'Steering System', 950.00, 3),
+    (2, 'Tubes/Pontoons', 2000.00, 4),
+    (2, 'Anchor', 200.00, 5),
+    (3, 'Propeller (per engine)', 750.00, 1),
+    (3, 'Hull Damage', 2500.00, 2),
+    (3, 'Steering System', 1200.00, 3),
+    (3, 'Engine Damage (per engine)', 3500.00, 4),
+    (3, 'Anchor', 250.00, 5)
 ON CONFLICT DO NOTHING;

@@ -55,7 +55,7 @@ export default function QuizPage() {
       // If passed, auto-redirect after showing result
       if (quizResult.passed) {
         setTimeout(() => {
-          router.push(`/waiver/${sessionId}/sign`);
+          router.push(`/waiver/${sessionId}/insurance`);
         }, 3000);
       }
     } catch (err) {

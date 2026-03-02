@@ -1,6 +1,6 @@
 import React from 'react';
 import { Document, Page, Text, View, Image, StyleSheet } from '@react-pdf/renderer';
-import type { WaiverSession, BoatType, WaiverSignature } from '@/types';
+import type { WaiverSession, BoatType, WaiverSignature, DamageAcceptance } from '@/types';
 
 // PDF Styles
 const styles = StyleSheet.create({
@@ -88,9 +88,10 @@ interface WaiverPDFProps {
   session: WaiverSession;
   boatType: BoatType;
   signatures: WaiverSignature[];
+  damageAcceptances: DamageAcceptance[];
 }
 
-export const WaiverPDF: React.FC<WaiverPDFProps> = ({ session, boatType, signatures }) => {
+export const WaiverPDF: React.FC<WaiverPDFProps> = ({ session, boatType, signatures, damageAcceptances }) => {
   const formatDate = (date: Date | string) => {
     return new Date(date).toLocaleString('en-US', {
       year: 'numeric',
@@ -175,6 +176,26 @@ export const WaiverPDF: React.FC<WaiverPDFProps> = ({ session, boatType, signatu
             <Text style={styles.value}>{session.quiz_attempts}</Text>
           </View>
         </View>
+
+        {/* Damage Liability Acceptance */}
+        {damageAcceptances.length > 0 && (
+          <View style={styles.section}>
+            <Text style={styles.sectionTitle}>Damage Liability Acknowledgement</Text>
+            {damageAcceptances.map((acceptance, index) => (
+              <View key={index} style={styles.row}>
+                <Text style={styles.label}>
+                  {acceptance.item_name} (${acceptance.item_price.toFixed(2)}):
+                </Text>
+                <Text style={[
+                  styles.value,
+                  { color: acceptance.accepted ? '#10b981' : '#dc2626', fontWeight: 'bold' }
+                ]}>
+                  {acceptance.accepted ? 'ACCEPTED' : 'DECLINED'}
+                </Text>
+              </View>
+            ))}
+          </View>
+        )}
 
         {/* Waiver Text */}
         <View style={styles.section}>

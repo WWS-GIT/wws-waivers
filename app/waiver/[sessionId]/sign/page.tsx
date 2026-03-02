@@ -130,7 +130,7 @@ export default function SignPage() {
             color: '#141414',
             fontSize: '16px'
           }}>
-            Step 3 of 3: Sign the waiver
+            Step 4 of 4: Sign the waiver
           </p>
         </div>
 
@@ -228,6 +228,12 @@ export default function SignPage() {
 
         {/* Progress Indicator */}
         <div className="flex items-center justify-center space-x-3">
+          <div style={{
+            width: '12px',
+            height: '12px',
+            backgroundColor: '#f3d54e',
+            borderRadius: '0'
+          }}></div>
           <div style={{
             width: '12px',
             height: '12px',

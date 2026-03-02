@@ -6,7 +6,9 @@ import type {
   WaiverSignature,
   Config,
   WaiverSessionWithDetails,
-  QuizQuestion
+  QuizQuestion,
+  DamageItem,
+  DamageAcceptance
 } from '@/types';
 
 // Database query functions
@@ -246,6 +248,18 @@ export async function updateSessionQuizResult(id: string, score: number, passed:
   return rows[0] as WaiverSession | undefined;
 }
 
+export async function updateSessionInsuranceComplete(id: string) {
+  const { rows } = await sql`
+    UPDATE waiver_sessions
+    SET insurance_completed = true,
+        insurance_completed_at = NOW(),
+        status = 'insurance_complete'
+    WHERE id = ${id}
+    RETURNING *
+  `;
+  return rows[0] as WaiverSession | undefined;
+}
+
 export async function updateSessionComplete(id: string) {
   const { rows } = await sql`
     UPDATE waiver_sessions
@@ -415,4 +429,91 @@ export async function getRecentWaivers(limit = 20) {
     LIMIT ${limit}
   `;
   return rows as WaiverSessionWithDetails[];
+}
+
+// Damage Items
+export async function getDamageItems(boatTypeId: number, activeOnly = true) {
+  const query = activeOnly
+    ? sql`SELECT * FROM damage_items WHERE boat_type_id = ${boatTypeId} AND active = true ORDER BY display_order, id`
+    : sql`SELECT * FROM damage_items WHERE boat_type_id = ${boatTypeId} ORDER BY display_order, id`;
+
+  const { rows } = await query;
+  return rows as DamageItem[];
+}
+
+export async function getAllDamageItems(activeOnly = true) {
+  const query = activeOnly
+    ? sql`SELECT * FROM damage_items WHERE active = true ORDER BY boat_type_id, display_order, id`
+    : sql`SELECT * FROM damage_items ORDER BY boat_type_id, display_order, id`;
+
+  const { rows } = await query;
+  return rows as DamageItem[];
+}
+
+export async function getDamageItemById(id: number) {
+  const { rows } = await sql`SELECT * FROM damage_items WHERE id = ${id}`;
+  return rows[0] as DamageItem | undefined;
+}
+
+export async function createDamageItem(
+  boatTypeId: number,
+  itemName: string,
+  price: number,
+  displayOrder: number
+) {
+  const { rows } = await sql`
+    INSERT INTO damage_items (boat_type_id, item_name, price, display_order)
+    VALUES (${boatTypeId}, ${itemName}, ${price}, ${displayOrder})
+    RETURNING *
+  `;
+  return rows[0] as DamageItem;
+}
+
+export async function updateDamageItem(
+  id: number,
+  itemName: string,
+  price: number,
+  displayOrder: number,
+  active: boolean
+) {
+  const { rows } = await sql`
+    UPDATE damage_items
+    SET item_name = ${itemName},
+        price = ${price},
+        display_order = ${displayOrder},
+        active = ${active}
+    WHERE id = ${id}
+    RETURNING *
+  `;
+  return rows[0] as DamageItem | undefined;
+}
+
+export async function deleteDamageItem(id: number) {
+  await sql`UPDATE damage_items SET active = false WHERE id = ${id}`;
+}
+
+// Damage Acceptances
+export async function createDamageAcceptances(
+  sessionId: string,
+  acceptances: { item_name: string; item_price: number; accepted: boolean }[]
+) {
+  const results = [];
+  for (const acceptance of acceptances) {
+    const { rows } = await sql`
+      INSERT INTO damage_acceptances (session_id, item_name, item_price, accepted)
+      VALUES (${sessionId}, ${acceptance.item_name}, ${acceptance.item_price}, ${acceptance.accepted})
+      RETURNING *
+    `;
+    results.push(rows[0]);
+  }
+  return results as DamageAcceptance[];
+}
+
+export async function getDamageAcceptancesBySessionId(sessionId: string) {
+  const { rows } = await sql`
+    SELECT * FROM damage_acceptances
+    WHERE session_id = ${sessionId}
+    ORDER BY id
+  `;
+  return rows as DamageAcceptance[];
 }
