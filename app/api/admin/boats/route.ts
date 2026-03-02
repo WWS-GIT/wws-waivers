@@ -24,16 +24,16 @@ export async function POST(request: NextRequest) {
     await requireAuth();
 
     const body = await request.json();
-    const { name, waiver_template } = body;
+    const { name, capacity, waiver_template } = body;
 
-    if (!name || !waiver_template) {
+    if (!name || !capacity || !waiver_template) {
       return NextResponse.json(
-        { error: 'Name and waiver template are required' },
+        { error: 'Name, capacity, and waiver template are required' },
         { status: 400 }
       );
     }
 
-    const boatType = await createBoatType(name, waiver_template);
+    const boatType = await createBoatType(name, capacity, waiver_template);
 
     return NextResponse.json({ success: true, boatType });
   } catch (error: any) {
@@ -53,7 +53,7 @@ export async function PUT(request: NextRequest) {
     await requireAuth();
 
     const body = await request.json();
-    const { id, name, waiver_template, active } = body;
+    const { id, name, capacity, waiver_template, active } = body;
 
     if (!id) {
       return NextResponse.json(
@@ -62,7 +62,7 @@ export async function PUT(request: NextRequest) {
       );
     }
 
-    const boatType = await updateBoatType(id, name, waiver_template, active);
+    const boatType = await updateBoatType(id, name, capacity, waiver_template, active);
 
     return NextResponse.json({ success: true, boatType });
   } catch (error: any) {

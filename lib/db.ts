@@ -28,19 +28,19 @@ export async function getBoatTypeById(id: number) {
   return rows[0] as BoatType | undefined;
 }
 
-export async function createBoatType(name: string, waiverTemplate: string) {
+export async function createBoatType(name: string, capacity: number, waiverTemplate: string) {
   const { rows } = await sql`
-    INSERT INTO boat_types (name, waiver_template)
-    VALUES (${name}, ${waiverTemplate})
+    INSERT INTO boat_types (name, capacity, waiver_template)
+    VALUES (${name}, ${capacity}, ${waiverTemplate})
     RETURNING *
   `;
   return rows[0] as BoatType;
 }
 
-export async function updateBoatType(id: number, name: string, waiverTemplate: string, active: boolean) {
+export async function updateBoatType(id: number, name: string, capacity: number, waiverTemplate: string, active: boolean) {
   const { rows } = await sql`
     UPDATE boat_types
-    SET name = ${name}, waiver_template = ${waiverTemplate}, active = ${active}
+    SET name = ${name}, capacity = ${capacity}, waiver_template = ${waiverTemplate}, active = ${active}
     WHERE id = ${id}
     RETURNING *
   `;
