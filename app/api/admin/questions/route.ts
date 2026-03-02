@@ -24,7 +24,7 @@ export async function POST(request: NextRequest) {
     await requireAuth();
 
     const body = await request.json();
-    const { question_text, option_a, option_b, option_c, option_d, correct_answer } = body;
+    const { question_text, option_a, option_b, option_c, option_d, correct_answer, boat_type_ids } = body;
 
     // Validate input
     if (!question_text || !option_a || !option_b || !option_c || !option_d || !correct_answer) {
@@ -41,13 +41,21 @@ export async function POST(request: NextRequest) {
       );
     }
 
+    if (!boat_type_ids || boat_type_ids.length === 0) {
+      return NextResponse.json(
+        { error: 'At least one boat type must be selected' },
+        { status: 400 }
+      );
+    }
+
     const question = await createQuestion(
       question_text,
       option_a,
       option_b,
       option_c,
       option_d,
-      correct_answer
+      correct_answer,
+      boat_type_ids
     );
 
     return NextResponse.json({ success: true, question });
@@ -68,11 +76,18 @@ export async function PUT(request: NextRequest) {
     await requireAuth();
 
     const body = await request.json();
-    const { id, question_text, option_a, option_b, option_c, option_d, correct_answer, active } = body;
+    const { id, question_text, option_a, option_b, option_c, option_d, correct_answer, active, boat_type_ids } = body;
 
     if (!id) {
       return NextResponse.json(
         { error: 'Question ID is required' },
+        { status: 400 }
+      );
+    }
+
+    if (boat_type_ids && boat_type_ids.length === 0) {
+      return NextResponse.json(
+        { error: 'At least one boat type must be selected' },
         { status: 400 }
       );
     }
@@ -85,7 +100,8 @@ export async function PUT(request: NextRequest) {
       option_c,
       option_d,
       correct_answer,
-      active
+      active,
+      boat_type_ids
     );
 
     return NextResponse.json({ success: true, question });

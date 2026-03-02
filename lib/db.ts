@@ -52,7 +52,21 @@ export async function getQuestions(activeOnly = true) {
     : sql`SELECT * FROM questions ORDER BY id`;
 
   const { rows } = await query;
-  return rows as Question[];
+
+  // Fetch boat type associations for each question
+  const questionsWithBoatTypes = await Promise.all(
+    rows.map(async (question) => {
+      const { rows: boatTypeRows } = await sql`
+        SELECT boat_type_id FROM question_boat_types WHERE question_id = ${question.id}
+      `;
+      return {
+        ...question,
+        boat_type_ids: boatTypeRows.map((row: any) => row.boat_type_id),
+      };
+    })
+  );
+
+  return questionsWithBoatTypes as Question[];
 }
 
 export async function getRandomQuestions(count: number, boatTypeId?: number) {
@@ -61,7 +75,7 @@ export async function getRandomQuestions(count: number, boatTypeId?: number) {
   if (boatTypeId) {
     // Filter questions by boat type
     query = sql`
-      SELECT DISTINCT q.* FROM questions q
+      SELECT q.* FROM questions q
       INNER JOIN question_boat_types qbt ON q.id = qbt.question_id
       WHERE q.active = true AND qbt.boat_type_id = ${boatTypeId}
       ORDER BY RANDOM()
@@ -92,14 +106,29 @@ export async function createQuestion(
   optionB: string,
   optionC: string,
   optionD: string,
-  correctAnswer: 'A' | 'B' | 'C' | 'D'
+  correctAnswer: 'A' | 'B' | 'C' | 'D',
+  boatTypeIds?: number[]
 ) {
   const { rows } = await sql`
     INSERT INTO questions (question_text, option_a, option_b, option_c, option_d, correct_answer)
     VALUES (${questionText}, ${optionA}, ${optionB}, ${optionC}, ${optionD}, ${correctAnswer})
     RETURNING *
   `;
-  return rows[0] as Question;
+
+  const question = rows[0] as Question;
+
+  // Associate with boat types if provided
+  if (boatTypeIds && boatTypeIds.length > 0) {
+    for (const boatTypeId of boatTypeIds) {
+      await sql`
+        INSERT INTO question_boat_types (question_id, boat_type_id)
+        VALUES (${question.id}, ${boatTypeId})
+        ON CONFLICT DO NOTHING
+      `;
+    }
+  }
+
+  return question;
 }
 
 export async function updateQuestion(
@@ -110,7 +139,8 @@ export async function updateQuestion(
   optionC: string,
   optionD: string,
   correctAnswer: 'A' | 'B' | 'C' | 'D',
-  active: boolean
+  active: boolean,
+  boatTypeIds?: number[]
 ) {
   const { rows } = await sql`
     UPDATE questions
@@ -124,6 +154,24 @@ export async function updateQuestion(
     WHERE id = ${id}
     RETURNING *
   `;
+
+  // Update boat type associations
+  if (boatTypeIds !== undefined) {
+    // Remove all existing associations
+    await sql`DELETE FROM question_boat_types WHERE question_id = ${id}`;
+
+    // Add new associations
+    if (boatTypeIds.length > 0) {
+      for (const boatTypeId of boatTypeIds) {
+        await sql`
+          INSERT INTO question_boat_types (question_id, boat_type_id)
+          VALUES (${id}, ${boatTypeId})
+          ON CONFLICT DO NOTHING
+        `;
+      }
+    }
+  }
+
   return rows[0] as Question | undefined;
 }
 
