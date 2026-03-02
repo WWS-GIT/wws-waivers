@@ -6,8 +6,25 @@ export default function HomePage() {
   return (
     <div className="min-h-screen" style={{ backgroundColor: '#fcf8f5' }}>
       <div className="max-w-6xl mx-auto px-4 py-16">
-        {/* Header */}
+        {/* Header with Logo */}
         <div className="text-center mb-12" style={{ padding: '50px 0 30px' }}>
+          {/* Logo Section */}
+          <div className="mb-8 flex justify-center">
+            <div className="inline-block px-12 py-6" style={{
+              backgroundColor: '#051c2c',
+              borderRadius: '0'
+            }}>
+              <img
+                src="/wharfside-logo.png"
+                alt="Wharfside Watersports"
+                style={{
+                  height: '80px',
+                  width: 'auto'
+                }}
+              />
+            </div>
+          </div>
+
           <h1 className="font-bold mb-4 uppercase" style={{
             color: '#051c2c',
             fontSize: '80px',
