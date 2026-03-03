@@ -121,7 +121,7 @@ export default function VideoPage() {
             color: '#141414',
             fontSize: '16px'
           }}>
-            Step 1 of 3: Watch the complete safety training video
+            Step 1 of 5: Watch the complete safety training video
           </p>
         </div>
 

@@ -79,8 +79,8 @@ export default function InsurancePage() {
 
       if (!response.ok) throw new Error('Failed to save insurance decision');
 
-      // Redirect to sign page
-      router.push(`/waiver/${sessionId}/sign`);
+      // Redirect to prepare page
+      router.push(`/waiver/${sessionId}/prepare`);
     } catch (err) {
       console.error('Error saving insurance decision:', err);
       alert('Failed to save your decision. Please try again.');
@@ -149,7 +149,7 @@ export default function InsurancePage() {
             color: '#141414',
             fontSize: '16px'
           }}>
-            Step 3 of 4: Review potential damage costs
+            Step 3 of 5: Review insurance coverage
           </p>
         </div>
 

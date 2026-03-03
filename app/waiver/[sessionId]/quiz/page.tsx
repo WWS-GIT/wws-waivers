@@ -272,7 +272,7 @@ export default function QuizPage() {
             color: '#141414',
             fontSize: '16px'
           }}>
-            Step 2 of 3: Test your knowledge (80% required to pass)
+            Step 2 of 5: Test your knowledge (80% required to pass)
           </p>
         </div>
 

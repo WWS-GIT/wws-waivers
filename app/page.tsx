@@ -92,7 +92,11 @@ export default function HomePage() {
               </li>
               <li className="flex items-start">
                 <span className="font-bold mr-3" style={{ color: '#f3d54e', fontSize: '20px' }}>3.</span>
-                <span style={{ fontSize: '15px' }}><strong>Digital Waiver</strong> - Sign the waiver for you and your guests</span>
+                <span style={{ fontSize: '15px' }}><strong>Insurance Coverage</strong> - Review damage costs and insurance options</span>
+              </li>
+              <li className="flex items-start">
+                <span className="font-bold mr-3" style={{ color: '#f3d54e', fontSize: '20px' }}>4.</span>
+                <span style={{ fontSize: '15px' }}><strong>Digital Waivers</strong> - Sign the waiver for you and your guests</span>
               </li>
             </ul>
           </div>
