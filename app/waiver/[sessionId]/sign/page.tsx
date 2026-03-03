@@ -74,6 +74,8 @@ export default function SignPage() {
         setCurrentGuestNumber(currentGuestNumber + 1);
         setFullName('');
         setSaving(false);
+        // Scroll to top for next guest
+        window.scrollTo(0, 0);
       } else {
         // All signatures collected, go to review page
         router.push(`/waiver/${sessionId}/review`);
