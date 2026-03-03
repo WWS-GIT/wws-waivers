@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from 'react';
 import { useParams, useRouter } from 'next/navigation';
-import type { WaiverSession, DamageItem } from '@/types';
+import type { WaiverSession, DamageItem, InsuranceOption } from '@/types';
 
 export default function InsurancePage() {
   const params = useParams();
@@ -11,7 +11,8 @@ export default function InsurancePage() {
 
   const [session, setSession] = useState<WaiverSession | null>(null);
   const [damageItems, setDamageItems] = useState<DamageItem[]>([]);
-  const [acceptances, setAcceptances] = useState<Record<number, boolean>>({});
+  const [insuranceOption, setInsuranceOption] = useState<InsuranceOption | null>(null);
+  const [insuranceAccepted, setInsuranceAccepted] = useState<boolean | null>(null);
   const [loading, setLoading] = useState(true);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState('');
@@ -34,12 +35,12 @@ export default function InsurancePage() {
       const itemsData = await itemsRes.json();
       setDamageItems(itemsData);
 
-      // Initialize all acceptances to false
-      const initialAcceptances: Record<number, boolean> = {};
-      itemsData.forEach((item: DamageItem) => {
-        initialAcceptances[item.id] = false;
-      });
-      setAcceptances(initialAcceptances);
+      // Fetch insurance option for this boat type
+      const insuranceRes = await fetch(`/api/insurance-option?boat_type_id=${sessionData.boat_type_id}`);
+      if (insuranceRes.ok) {
+        const insuranceData = await insuranceRes.json();
+        setInsuranceOption(insuranceData);
+      }
 
       setLoading(false);
     } catch (err: any) {
@@ -48,49 +49,38 @@ export default function InsurancePage() {
     }
   };
 
-  const handleAcceptance = (itemId: number, accepted: boolean) => {
-    setAcceptances((prev) => ({
-      ...prev,
-      [itemId]: accepted,
-    }));
-  };
-
-  const allDecisionsMade = () => {
-    return damageItems.every((item) => acceptances.hasOwnProperty(item.id));
-  };
-
   const handleContinue = async () => {
-    if (!allDecisionsMade()) {
-      alert('Please make a decision for all items before continuing.');
+    if (insuranceAccepted === null) {
+      alert('Please make a decision about insurance coverage before continuing.');
+      return;
+    }
+
+    if (!insuranceOption) {
+      alert('Insurance information not available. Please contact support.');
       return;
     }
 
     setSubmitting(true);
 
     try {
-      // Prepare acceptances for submission
-      const acceptancesArray = damageItems.map((item) => ({
-        item_name: item.item_name,
-        item_price: parseFloat(item.price.toString()),
-        accepted: acceptances[item.id],
-      }));
-
-      const response = await fetch('/api/damage-acceptance', {
+      const response = await fetch('/api/insurance-acceptance', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           session_id: sessionId,
-          acceptances: acceptancesArray,
+          accepted: insuranceAccepted,
+          insurance_cost: parseFloat(insuranceOption.insurance_cost.toString()),
+          deductible: parseFloat(insuranceOption.deductible.toString()),
         }),
       });
 
-      if (!response.ok) throw new Error('Failed to save damage acceptances');
+      if (!response.ok) throw new Error('Failed to save insurance decision');
 
       // Redirect to sign page
       router.push(`/waiver/${sessionId}/sign`);
     } catch (err) {
-      console.error('Error saving acceptances:', err);
-      alert('Failed to save your responses. Please try again.');
+      console.error('Error saving insurance decision:', err);
+      alert('Failed to save your decision. Please try again.');
       setSubmitting(false);
     }
   };
@@ -160,7 +150,7 @@ export default function InsurancePage() {
           </p>
         </div>
 
-        {/* Introduction Card */}
+        {/* Information Card */}
         <div className="bg-white mb-6" style={{ padding: '30px' }}>
           <div className="p-5 mb-6" style={{
             backgroundColor: '#051c2c',
@@ -174,152 +164,196 @@ export default function InsurancePage() {
               letterSpacing: '0.5px',
               marginBottom: '12px'
             }}>
-              Important Notice
+              Damage Costs Without Insurance
             </p>
             <p style={{
               color: '#ffffff',
               fontSize: '14px',
               lineHeight: 1.7
             }}>
-              Below are common damage items and their replacement costs. Please acknowledge whether you accept responsibility for each item if damaged during your rental. Your decisions will be recorded with your waiver.
+              Below are common damage items and their replacement costs. If you decline insurance, you will be responsible for the full cost of any damage. If you accept insurance, these items will be covered (subject to the deductible).
             </p>
           </div>
 
-          {/* Damage Items List */}
-          <div className="space-y-3">
-            {damageItems.map((item) => {
-              const itemAccepted = acceptances[item.id];
-              const hasDecision = acceptances.hasOwnProperty(item.id);
-
-              return (
-                <div
-                  key={item.id}
-                  className="p-5"
-                  style={{
-                    backgroundColor: '#fcf8f5',
-                    border: hasDecision
-                      ? itemAccepted
-                        ? '3px solid #10b981'
-                        : '3px solid #dc2626'
-                      : '2px solid #e8e8e8',
-                    borderRadius: '0'
-                  }}
-                >
-                  <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
-                    <div className="flex-1">
-                      <h3 className="font-bold uppercase mb-1" style={{
-                        color: '#051c2c',
-                        fontSize: '16px',
-                        letterSpacing: '0.5px'
-                      }}>
-                        {item.item_name}
-                      </h3>
-                      <p className="font-bold" style={{
-                        color: '#141414',
-                        fontSize: '20px'
-                      }}>
-                        ${parseFloat(item.price.toString()).toFixed(2)}
-                      </p>
-                    </div>
-
-                    <div className="flex gap-3">
-                      <button
-                        onClick={() => handleAcceptance(item.id, true)}
-                        className="font-bold uppercase transition-all duration-200"
-                        style={{
-                          backgroundColor: itemAccepted === true ? '#10b981' : '#ffffff',
-                          color: itemAccepted === true ? '#ffffff' : '#10b981',
-                          border: '3px solid #10b981',
-                          borderRadius: '0',
-                          padding: '12px 24px',
-                          fontSize: '13px',
-                          fontWeight: 700,
-                          letterSpacing: '0.5px',
-                          minWidth: '120px'
-                        }}
-                        onMouseEnter={(e) => {
-                          if (itemAccepted !== true) {
-                            e.currentTarget.style.backgroundColor = '#d1fae5';
-                          }
-                        }}
-                        onMouseLeave={(e) => {
-                          if (itemAccepted !== true) {
-                            e.currentTarget.style.backgroundColor = '#ffffff';
-                          }
-                        }}
-                      >
-                        ✓ Accept
-                      </button>
-
-                      <button
-                        onClick={() => handleAcceptance(item.id, false)}
-                        className="font-bold uppercase transition-all duration-200"
-                        style={{
-                          backgroundColor: itemAccepted === false ? '#dc2626' : '#ffffff',
-                          color: itemAccepted === false ? '#ffffff' : '#dc2626',
-                          border: '3px solid #dc2626',
-                          borderRadius: '0',
-                          padding: '12px 24px',
-                          fontSize: '13px',
-                          fontWeight: 700,
-                          letterSpacing: '0.5px',
-                          minWidth: '120px'
-                        }}
-                        onMouseEnter={(e) => {
-                          if (itemAccepted !== false) {
-                            e.currentTarget.style.backgroundColor = '#fee2e2';
-                          }
-                        }}
-                        onMouseLeave={(e) => {
-                          if (itemAccepted !== false) {
-                            e.currentTarget.style.backgroundColor = '#ffffff';
-                          }
-                        }}
-                      >
-                        ✗ Decline
-                      </button>
-                    </div>
-                  </div>
+          {/* Damage Items List - Informational Only */}
+          <div className="space-y-3 mb-8">
+            {damageItems.map((item) => (
+              <div
+                key={item.id}
+                className="p-4 flex justify-between items-center"
+                style={{
+                  backgroundColor: '#fcf8f5',
+                  border: '2px solid #e8e8e8',
+                  borderRadius: '0'
+                }}
+              >
+                <div className="flex-1">
+                  <h3 className="font-bold" style={{
+                    color: '#051c2c',
+                    fontSize: '16px'
+                  }}>
+                    {item.item_name}
+                  </h3>
                 </div>
-              );
-            })}
+                <div>
+                  <p className="font-bold" style={{
+                    color: '#dc2626',
+                    fontSize: '20px'
+                  }}>
+                    ${parseFloat(item.price.toString()).toFixed(2)}
+                  </p>
+                </div>
+              </div>
+            ))}
           </div>
 
           {damageItems.length === 0 && (
-            <div className="text-center py-8">
+            <div className="text-center py-8 mb-8">
               <p style={{ color: '#141414', fontSize: '14px' }}>
                 No damage items configured for this boat type.
               </p>
             </div>
           )}
+
+          {/* Insurance Option */}
+          {insuranceOption && (
+            <div className="p-6 mb-6" style={{
+              backgroundColor: '#10b981',
+              color: '#ffffff',
+              borderRadius: '0'
+            }}>
+              <h3 className="font-bold uppercase mb-3" style={{
+                fontSize: '20px',
+                letterSpacing: '0.5px'
+              }}>
+                Optional Insurance Coverage
+              </h3>
+              <div className="mb-4">
+                <p className="text-lg mb-2">
+                  <strong>Cost:</strong> ${parseFloat(insuranceOption.insurance_cost.toString()).toFixed(2)}
+                </p>
+                <p className="text-lg mb-2">
+                  <strong>Deductible:</strong> ${parseFloat(insuranceOption.deductible.toString()).toFixed(2)}
+                </p>
+                {insuranceOption.description && (
+                  <p className="text-sm mt-3" style={{ lineHeight: 1.7 }}>
+                    {insuranceOption.description}
+                  </p>
+                )}
+              </div>
+            </div>
+          )}
+
+          {/* Insurance Decision */}
+          <div className="p-6" style={{
+            backgroundColor: '#051c2c',
+            borderRadius: '0'
+          }}>
+            <h3 className="font-bold uppercase mb-4 text-center" style={{
+              color: '#f3d54e',
+              fontSize: '18px',
+              letterSpacing: '0.5px'
+            }}>
+              Do you want to purchase insurance coverage?
+            </h3>
+
+            <div className="flex flex-col md:flex-row gap-4 justify-center">
+              <button
+                onClick={() => setInsuranceAccepted(true)}
+                className="font-bold uppercase transition-all duration-200"
+                style={{
+                  backgroundColor: insuranceAccepted === true ? '#10b981' : '#ffffff',
+                  color: insuranceAccepted === true ? '#ffffff' : '#10b981',
+                  border: '3px solid #10b981',
+                  borderRadius: '0',
+                  padding: '16px 48px',
+                  fontSize: '15px',
+                  fontWeight: 700,
+                  letterSpacing: '0.5px',
+                  minWidth: '200px'
+                }}
+                onMouseEnter={(e) => {
+                  if (insuranceAccepted !== true) {
+                    e.currentTarget.style.backgroundColor = '#d1fae5';
+                  }
+                }}
+                onMouseLeave={(e) => {
+                  if (insuranceAccepted !== true) {
+                    e.currentTarget.style.backgroundColor = '#ffffff';
+                  }
+                }}
+              >
+                ✓ Yes, I Accept Insurance
+              </button>
+
+              <button
+                onClick={() => setInsuranceAccepted(false)}
+                className="font-bold uppercase transition-all duration-200"
+                style={{
+                  backgroundColor: insuranceAccepted === false ? '#dc2626' : '#ffffff',
+                  color: insuranceAccepted === false ? '#ffffff' : '#dc2626',
+                  border: '3px solid #dc2626',
+                  borderRadius: '0',
+                  padding: '16px 48px',
+                  fontSize: '15px',
+                  fontWeight: 700,
+                  letterSpacing: '0.5px',
+                  minWidth: '200px'
+                }}
+                onMouseEnter={(e) => {
+                  if (insuranceAccepted !== false) {
+                    e.currentTarget.style.backgroundColor = '#fee2e2';
+                  }
+                }}
+                onMouseLeave={(e) => {
+                  if (insuranceAccepted !== false) {
+                    e.currentTarget.style.backgroundColor = '#ffffff';
+                  }
+                }}
+              >
+                ✗ No, I Decline Insurance
+              </button>
+            </div>
+
+            {insuranceAccepted === false && (
+              <div className="mt-4 p-4" style={{
+                backgroundColor: '#dc2626',
+                borderRadius: '0'
+              }}>
+                <p className="text-center text-white font-bold" style={{ fontSize: '14px' }}>
+                  ⚠️ By declining insurance, you accept full financial responsibility for all damage items listed above.
+                </p>
+              </div>
+            )}
+          </div>
         </div>
 
         {/* Continue Button */}
         <div className="text-center">
           <button
             onClick={handleContinue}
-            disabled={!allDecisionsMade() || submitting}
+            disabled={insuranceAccepted === null || submitting}
             className="font-bold uppercase transition-all duration-200"
             style={{
-              backgroundColor: allDecisionsMade() && !submitting ? '#051c2c' : '#9ca3af',
+              backgroundColor: insuranceAccepted !== null && !submitting ? '#051c2c' : '#9ca3af',
               color: '#ffffff',
-              border: allDecisionsMade() && !submitting ? '2px solid #051c2c' : '2px solid #9ca3af',
+              border: insuranceAccepted !== null && !submitting ? '2px solid #051c2c' : '2px solid #9ca3af',
               borderRadius: '0',
               padding: '16px 48px',
               fontSize: '15px',
               fontWeight: 700,
               letterSpacing: '1px',
-              cursor: allDecisionsMade() && !submitting ? 'pointer' : 'not-allowed'
+              cursor: insuranceAccepted !== null && !submitting ? 'pointer' : 'not-allowed'
             }}
             onMouseEnter={(e) => {
-              if (allDecisionsMade() && !submitting) {
+              if (insuranceAccepted !== null && !submitting) {
                 e.currentTarget.style.backgroundColor = '#f3d54e';
                 e.currentTarget.style.borderColor = '#f3d54e';
                 e.currentTarget.style.color = '#051c2c';
               }
             }}
             onMouseLeave={(e) => {
-              if (allDecisionsMade() && !submitting) {
+              if (insuranceAccepted !== null && !submitting) {
                 e.currentTarget.style.backgroundColor = '#051c2c';
                 e.currentTarget.style.borderColor = '#051c2c';
                 e.currentTarget.style.color = '#ffffff';
@@ -328,12 +362,12 @@ export default function InsurancePage() {
           >
             {submitting ? 'Saving...' : 'Continue to Signatures'}
           </button>
-          {!allDecisionsMade() && (
+          {insuranceAccepted === null && (
             <p className="mt-3" style={{
               fontSize: '13px',
               color: '#dc2626'
             }}>
-              Please make a decision for all items before continuing
+              Please make a decision about insurance coverage before continuing
             </p>
           )}
         </div>

@@ -49,13 +49,16 @@ CREATE TABLE IF NOT EXISTS waiver_sessions (
     quiz_completed_at TIMESTAMP,
     insurance_completed BOOLEAN DEFAULT false,
     insurance_completed_at TIMESTAMP,
+    insurance_accepted BOOLEAN DEFAULT false,
+    insurance_cost DECIMAL(10, 2),
+    insurance_deductible DECIMAL(10, 2),
     status VARCHAR(50) DEFAULT 'started' CHECK (status IN ('started', 'video_complete', 'quiz_passed', 'insurance_complete', 'waivers_complete')),
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     expires_at TIMESTAMP,
     advance_token VARCHAR(255) UNIQUE
 );
 
--- Damage Items Table (configurable per boat type)
+-- Damage Items Table (configurable per boat type - informational)
 CREATE TABLE IF NOT EXISTS damage_items (
     id SERIAL PRIMARY KEY,
     boat_type_id INTEGER REFERENCES boat_types(id) ON DELETE CASCADE,
@@ -66,14 +69,15 @@ CREATE TABLE IF NOT EXISTS damage_items (
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
 
--- Damage Acceptances Table (user responses per session)
-CREATE TABLE IF NOT EXISTS damage_acceptances (
+-- Insurance Options (per boat type)
+CREATE TABLE IF NOT EXISTS insurance_options (
     id SERIAL PRIMARY KEY,
-    session_id UUID REFERENCES waiver_sessions(id) ON DELETE CASCADE,
-    item_name VARCHAR(255) NOT NULL,
-    item_price DECIMAL(10, 2) NOT NULL,
-    accepted BOOLEAN NOT NULL,
-    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+    boat_type_id INTEGER REFERENCES boat_types(id) ON DELETE CASCADE UNIQUE,
+    insurance_cost DECIMAL(10, 2) NOT NULL DEFAULT 50.00,
+    deductible DECIMAL(10, 2) NOT NULL DEFAULT 500.00,
+    description TEXT,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
 
 -- Waiver Signatures Table
@@ -104,7 +108,6 @@ CREATE INDEX IF NOT EXISTS idx_signatures_session ON waiver_signatures(session_i
 CREATE INDEX IF NOT EXISTS idx_questions_active ON questions(active);
 CREATE INDEX IF NOT EXISTS idx_boat_types_active ON boat_types(active);
 CREATE INDEX IF NOT EXISTS idx_damage_items_boat_type ON damage_items(boat_type_id, active);
-CREATE INDEX IF NOT EXISTS idx_damage_acceptances_session ON damage_acceptances(session_id);
 
 -- Insert default configuration values
 INSERT INTO config (key, value, description) VALUES
@@ -167,4 +170,11 @@ INSERT INTO damage_items (boat_type_id, item_name, price, display_order) VALUES
     (3, 'Steering System', 1200.00, 3),
     (3, 'Engine Damage (per engine)', 3500.00, 4),
     (3, 'Anchor', 250.00, 5)
+ON CONFLICT DO NOTHING;
+
+-- Insert default insurance options for each boat type
+INSERT INTO insurance_options (boat_type_id, insurance_cost, deductible, description) VALUES
+    (1, 35.00, 500.00, 'Covers all damage items listed above. You are responsible for the deductible amount.'),
+    (2, 50.00, 750.00, 'Covers all damage items listed above. You are responsible for the deductible amount.'),
+    (3, 75.00, 1000.00, 'Covers all damage items listed above. You are responsible for the deductible amount.')
 ON CONFLICT DO NOTHING;

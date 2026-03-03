@@ -41,6 +41,9 @@ export interface WaiverSession {
   quiz_completed_at?: Date;
   insurance_completed: boolean;
   insurance_completed_at?: Date;
+  insurance_accepted: boolean;
+  insurance_cost?: number | string;
+  insurance_deductible?: number | string;
   status: SessionStatus;
   created_at: Date;
   expires_at?: Date;
@@ -57,13 +60,14 @@ export interface DamageItem {
   created_at: Date;
 }
 
-export interface DamageAcceptance {
+export interface InsuranceOption {
   id: number;
-  session_id: string;
-  item_name: string;
-  item_price: number | string; // PostgreSQL DECIMAL returns as string
-  accepted: boolean;
+  boat_type_id: number;
+  insurance_cost: number | string; // PostgreSQL DECIMAL returns as string
+  deductible: number | string; // PostgreSQL DECIMAL returns as string
+  description?: string;
   created_at: Date;
+  updated_at: Date;
 }
 
 export interface WaiverSignature {
@@ -200,11 +204,15 @@ export interface DamageItemFormData {
   active: boolean;
 }
 
-export interface DamageAcceptanceSubmission {
+export interface InsuranceOptionFormData {
+  insurance_cost: number;
+  deductible: number;
+  description?: string;
+}
+
+export interface InsuranceAcceptanceSubmission {
   session_id: string;
-  acceptances: {
-    item_name: string;
-    item_price: number;
-    accepted: boolean;
-  }[];
+  accepted: boolean;
+  insurance_cost: number;
+  deductible: number;
 }

@@ -1,6 +1,6 @@
 import React from 'react';
 import { Document, Page, Text, View, Image, StyleSheet } from '@react-pdf/renderer';
-import type { WaiverSession, BoatType, WaiverSignature, DamageAcceptance } from '@/types';
+import type { WaiverSession, BoatType, WaiverSignature } from '@/types';
 
 // PDF Styles
 const styles = StyleSheet.create({
@@ -88,10 +88,9 @@ interface WaiverPDFProps {
   session: WaiverSession;
   boatType: BoatType;
   signatures: WaiverSignature[];
-  damageAcceptances: DamageAcceptance[];
 }
 
-export const WaiverPDF: React.FC<WaiverPDFProps> = ({ session, boatType, signatures, damageAcceptances }) => {
+export const WaiverPDF: React.FC<WaiverPDFProps> = ({ session, boatType, signatures }) => {
   const formatDate = (date: Date | string) => {
     return new Date(date).toLocaleString('en-US', {
       year: 'numeric',
@@ -177,23 +176,42 @@ export const WaiverPDF: React.FC<WaiverPDFProps> = ({ session, boatType, signatu
           </View>
         </View>
 
-        {/* Damage Liability Acceptance */}
-        {damageAcceptances.length > 0 && (
+        {/* Insurance Coverage */}
+        {session.insurance_completed && (
           <View style={styles.section}>
-            <Text style={styles.sectionTitle}>Damage Liability Acknowledgement</Text>
-            {damageAcceptances.map((acceptance, index) => (
-              <View key={index} style={styles.row}>
-                <Text style={styles.label}>
-                  {acceptance.item_name} (${parseFloat(acceptance.item_price.toString()).toFixed(2)}):
-                </Text>
-                <Text style={[
-                  styles.value,
-                  { color: acceptance.accepted ? '#10b981' : '#dc2626', fontWeight: 'bold' }
-                ]}>
-                  {acceptance.accepted ? 'ACCEPTED' : 'DECLINED'}
+            <Text style={styles.sectionTitle}>Insurance Coverage</Text>
+            <View style={styles.row}>
+              <Text style={styles.label}>Insurance Status:</Text>
+              <Text style={[
+                styles.value,
+                { color: session.insurance_accepted ? '#10b981' : '#dc2626', fontWeight: 'bold' }
+              ]}>
+                {session.insurance_accepted ? 'ACCEPTED' : 'DECLINED'}
+              </Text>
+            </View>
+            {session.insurance_accepted && session.insurance_cost && (
+              <>
+                <View style={styles.row}>
+                  <Text style={styles.label}>Insurance Cost:</Text>
+                  <Text style={styles.value}>
+                    ${parseFloat(session.insurance_cost.toString()).toFixed(2)}
+                  </Text>
+                </View>
+                <View style={styles.row}>
+                  <Text style={styles.label}>Deductible:</Text>
+                  <Text style={styles.value}>
+                    ${parseFloat(session.insurance_deductible?.toString() || '0').toFixed(2)}
+                  </Text>
+                </View>
+              </>
+            )}
+            {!session.insurance_accepted && (
+              <View style={styles.row}>
+                <Text style={[styles.value, { color: '#dc2626', fontStyle: 'italic' }]}>
+                  Renter declined insurance and accepts full financial responsibility for all damage.
                 </Text>
               </View>
-            ))}
+            )}
           </View>
         )}
 

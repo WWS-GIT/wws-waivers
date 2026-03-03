@@ -8,7 +8,7 @@ import type {
   WaiverSessionWithDetails,
   QuizQuestion,
   DamageItem,
-  DamageAcceptance
+  InsuranceOption
 } from '@/types';
 
 // Database query functions
@@ -248,11 +248,19 @@ export async function updateSessionQuizResult(id: string, score: number, passed:
   return rows[0] as WaiverSession | undefined;
 }
 
-export async function updateSessionInsuranceComplete(id: string) {
+export async function updateSessionInsuranceComplete(
+  id: string,
+  accepted: boolean,
+  insuranceCost: number,
+  deductible: number
+) {
   const { rows } = await sql`
     UPDATE waiver_sessions
     SET insurance_completed = true,
         insurance_completed_at = NOW(),
+        insurance_accepted = ${accepted},
+        insurance_cost = ${insuranceCost},
+        insurance_deductible = ${deductible},
         status = 'insurance_complete'
     WHERE id = ${id}
     RETURNING *
@@ -492,28 +500,52 @@ export async function deleteDamageItem(id: number) {
   await sql`UPDATE damage_items SET active = false WHERE id = ${id}`;
 }
 
-// Damage Acceptances
-export async function createDamageAcceptances(
-  sessionId: string,
-  acceptances: { item_name: string; item_price: number; accepted: boolean }[]
-) {
-  const results = [];
-  for (const acceptance of acceptances) {
-    const { rows } = await sql`
-      INSERT INTO damage_acceptances (session_id, item_name, item_price, accepted)
-      VALUES (${sessionId}, ${acceptance.item_name}, ${acceptance.item_price}, ${acceptance.accepted})
-      RETURNING *
-    `;
-    results.push(rows[0]);
-  }
-  return results as DamageAcceptance[];
+// Insurance Options
+export async function getInsuranceOptionByBoatType(boatTypeId: number) {
+  const { rows } = await sql`
+    SELECT * FROM insurance_options WHERE boat_type_id = ${boatTypeId}
+  `;
+  return rows[0] as InsuranceOption | undefined;
 }
 
-export async function getDamageAcceptancesBySessionId(sessionId: string) {
+export async function getAllInsuranceOptions() {
+  const { rows } = await sql`SELECT * FROM insurance_options ORDER BY boat_type_id`;
+  return rows as InsuranceOption[];
+}
+
+export async function createInsuranceOption(
+  boatTypeId: number,
+  insuranceCost: number,
+  deductible: number,
+  description?: string
+) {
   const { rows } = await sql`
-    SELECT * FROM damage_acceptances
-    WHERE session_id = ${sessionId}
-    ORDER BY id
+    INSERT INTO insurance_options (boat_type_id, insurance_cost, deductible, description)
+    VALUES (${boatTypeId}, ${insuranceCost}, ${deductible}, ${description || null})
+    ON CONFLICT (boat_type_id) DO UPDATE
+    SET insurance_cost = ${insuranceCost},
+        deductible = ${deductible},
+        description = ${description || null},
+        updated_at = NOW()
+    RETURNING *
   `;
-  return rows as DamageAcceptance[];
+  return rows[0] as InsuranceOption;
+}
+
+export async function updateInsuranceOption(
+  boatTypeId: number,
+  insuranceCost: number,
+  deductible: number,
+  description?: string
+) {
+  const { rows } = await sql`
+    UPDATE insurance_options
+    SET insurance_cost = ${insuranceCost},
+        deductible = ${deductible},
+        description = ${description || null},
+        updated_at = NOW()
+    WHERE boat_type_id = ${boatTypeId}
+    RETURNING *
+  `;
+  return rows[0] as InsuranceOption | undefined;
 }
