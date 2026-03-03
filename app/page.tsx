@@ -1,8 +1,14 @@
 'use client';
 
+import { useEffect } from 'react';
 import Link from 'next/link';
 
 export default function HomePage() {
+  useEffect(() => {
+    // Scroll to top on page load
+    window.scrollTo(0, 0);
+  }, []);
+
   return (
     <div className="min-h-screen" style={{ backgroundColor: '#fcf8f5' }}>
       <div className="max-w-6xl mx-auto px-4 py-16">
