@@ -1,13 +1,13 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { sql } from '@/lib/db';
+import { sql } from '@vercel/postgres';
 
 export async function POST(
   request: NextRequest,
-  { params }: { params: { id: string } }
+  { params }: { params: Promise<{ id: string }> }
 ) {
   try {
     const { newGuestCount, reason } = await request.json();
-    const sessionId = params.id;
+    const { id: sessionId } = await params;
 
     if (!newGuestCount || newGuestCount < 1) {
       return NextResponse.json(

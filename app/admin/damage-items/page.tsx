@@ -81,7 +81,7 @@ export default function DamageItemsPage() {
     setFormData({
       boat_type_id: item.boat_type_id,
       item_name: item.item_name,
-      price: item.price,
+      price: typeof item.price === 'string' ? parseFloat(item.price) : item.price,
       display_order: item.display_order,
       active: item.active,
     });
