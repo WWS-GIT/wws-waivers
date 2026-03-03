@@ -26,6 +26,7 @@ export default function AdminNav() {
     { href: '/admin/questions', label: 'Questions' },
     { href: '/admin/boats', label: 'Boat Types' },
     { href: '/admin/damage-items', label: 'Damage Items' },
+    { href: '/admin/insurance', label: 'Insurance' },
     { href: '/admin/config', label: 'Configuration' },
   ];
 
