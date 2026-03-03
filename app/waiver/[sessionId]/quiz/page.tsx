@@ -17,6 +17,9 @@ export default function QuizPage() {
   const [error, setError] = useState('');
 
   useEffect(() => {
+    // Scroll to top on page load
+    window.scrollTo(0, 0);
+
     // Fetch quiz questions
     fetch(`/api/quiz/questions?session_id=${sessionId}`)
       .then((res) => {

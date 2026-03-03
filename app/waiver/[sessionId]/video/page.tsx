@@ -15,6 +15,9 @@ export default function VideoPage() {
   const [error, setError] = useState('');
 
   useEffect(() => {
+    // Scroll to top on page load
+    window.scrollTo(0, 0);
+
     // Fetch session and video URL
     Promise.all([
       fetch(`/api/sessions/${sessionId}`),

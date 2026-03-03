@@ -17,6 +17,9 @@ export default function StartPage() {
   });
 
   useEffect(() => {
+    // Scroll to top on page load
+    window.scrollTo(0, 0);
+
     // Fetch boat types
     fetch('/api/boat-types')
       .then((res) => res.json())

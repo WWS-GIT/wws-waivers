@@ -19,6 +19,9 @@ export default function SignPage() {
   const [error, setError] = useState('');
 
   useEffect(() => {
+    // Scroll to top on page load
+    window.scrollTo(0, 0);
+
     // Fetch session and boat type
     fetch(`/api/sessions/${sessionId}`)
       .then((res) => {

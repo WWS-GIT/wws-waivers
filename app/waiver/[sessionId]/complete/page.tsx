@@ -13,6 +13,9 @@ export default function CompletePage() {
   const [downloading, setDownloading] = useState(false);
 
   useEffect(() => {
+    // Scroll to top on page load
+    window.scrollTo(0, 0);
+
     fetch(`/api/sessions/${sessionId}`)
       .then((res) => res.json())
       .then((data) => {

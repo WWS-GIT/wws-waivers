@@ -18,6 +18,9 @@ export default function InsurancePage() {
   const [error, setError] = useState('');
 
   useEffect(() => {
+    // Scroll to top on page load
+    window.scrollTo(0, 0);
+
     fetchData();
   }, [sessionId]);
 

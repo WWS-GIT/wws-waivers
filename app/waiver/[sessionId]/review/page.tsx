@@ -19,6 +19,9 @@ export default function ReviewPage() {
   const [error, setError] = useState('');
 
   useEffect(() => {
+    // Scroll to top on page load
+    window.scrollTo(0, 0);
+
     loadData();
   }, [sessionId]);
 
