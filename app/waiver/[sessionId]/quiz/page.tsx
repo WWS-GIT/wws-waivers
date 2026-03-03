@@ -172,10 +172,10 @@ export default function QuizPage() {
                   color: '#141414',
                   lineHeight: 1.8
                 }}>
-                  You passed the safety quiz! You'll be redirected to the waiver signing page in a moment.
+                  You passed the safety quiz! You'll be redirected to the insurance review in a moment.
                 </p>
                 <button
-                  onClick={() => router.push(`/waiver/${sessionId}/sign`)}
+                  onClick={() => router.push(`/waiver/${sessionId}/insurance`)}
                   className="font-bold uppercase transition-all duration-200"
                   style={{
                     backgroundColor: '#051c2c',
@@ -196,7 +196,7 @@ export default function QuizPage() {
                     e.currentTarget.style.borderColor = '#051c2c';
                   }}
                 >
-                  Continue to Waiver Signing →
+                  Continue to Insurance Review →
                 </button>
               </div>
             ) : (

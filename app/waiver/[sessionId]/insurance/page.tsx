@@ -53,6 +53,11 @@ export default function InsurancePage() {
   };
 
   const handleContinue = async () => {
+    // Prevent multiple submissions
+    if (submitting) {
+      return;
+    }
+
     if (insuranceAccepted === null) {
       alert('Please make a decision about insurance coverage before continuing.');
       return;
@@ -77,10 +82,16 @@ export default function InsurancePage() {
         }),
       });
 
-      if (!response.ok) throw new Error('Failed to save insurance decision');
+      if (!response.ok) {
+        const errorData = await response.json().catch(() => ({}));
+        throw new Error(errorData.error || 'Failed to save insurance decision');
+      }
 
-      // Redirect to prepare page
-      router.push(`/waiver/${sessionId}/prepare`);
+      // Small delay to ensure state is saved before navigation
+      await new Promise(resolve => setTimeout(resolve, 100));
+
+      // Redirect to prepare page using replace to avoid back button issues
+      router.replace(`/waiver/${sessionId}/prepare`);
     } catch (err) {
       console.error('Error saving insurance decision:', err);
       alert('Failed to save your decision. Please try again.');
@@ -262,7 +273,8 @@ export default function InsurancePage() {
 
             <div className="flex flex-col md:flex-row gap-4 justify-center">
               <button
-                onClick={() => setInsuranceAccepted(true)}
+                onClick={() => !submitting && setInsuranceAccepted(true)}
+                disabled={submitting}
                 className="font-bold uppercase transition-all duration-200"
                 style={{
                   backgroundColor: insuranceAccepted === true ? '#10b981' : '#ffffff',
@@ -290,7 +302,8 @@ export default function InsurancePage() {
               </button>
 
               <button
-                onClick={() => setInsuranceAccepted(false)}
+                onClick={() => !submitting && setInsuranceAccepted(false)}
+                disabled={submitting}
                 className="font-bold uppercase transition-all duration-200"
                 style={{
                   backgroundColor: insuranceAccepted === false ? '#dc2626' : '#ffffff',
